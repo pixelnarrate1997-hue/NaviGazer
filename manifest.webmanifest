@@ -1,7 +1,7 @@
 {
-  "name": "NaviGazer — The Digital Companion for Deck Officers",
+  "name": "NaviGazer — A Digital Companion App for Seafarers",
   "short_name": "NaviGazer",
-  "description": "Offline organiser for deck officers: jobs, LSA/FFE checks, port papers, stand-by bell book and the SOLAS visual library.",
+  "description": "Offline companion for seafarers: jobs, LSA/FFE checks, COLREGs, signal flags, country flags & codes, GMDSS, emergency mode, port papers and the bell book.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
@@ -9,16 +9,71 @@
   "orientation": "any",
   "background_color": "#0b4f8a",
   "theme_color": "#0b4f8a",
-  "categories": ["productivity", "utilities", "education"],
+  "categories": [
+    "productivity",
+    "utilities",
+    "education"
+  ],
   "icons": [
-    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
-    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
-    {"src": "maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    {"name": "New job", "url": "./#new", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
-    {"name": "LSA / FFE", "url": "./#safety", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
-    {"name": "Port papers", "url": "./#papers", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]},
-    {"name": "SOLAS library", "url": "./#sol", "icons": [{"src": "icon-192.png", "sizes": "192x192"}]}
+    {
+      "name": "Emergency mode",
+      "url": "./#sos",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Flags & Signals",
+      "url": "./#flags",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "New job",
+      "url": "./#new",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "LSA / FFE",
+      "url": "./#safety",
+      "icons": [
+        {
+          "src": "icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

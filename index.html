@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>NaviGazer</title>
+<title>NaviGazer · A Digital Companion App for Seafarers</title>
 <meta name="claude:search" content="NaviGazer, the digital companion for deck officers: an offline organizer for a ship's Third Officer. It files daily watch, weekly, monthly, quarterly, yearly and event jobs such as drills, crew change and port calls as tick-off checklists under each contract, shows what is due today, and tracks safety equipment expiry dates. Includes SOLAS drawings, animated COLREGs rule book, hand-over guide with details, FAL forms. Deep sea-blue header, white cards, lifebuoy-orange accents, bottom tab bar like a phone app. Also called a 3/O logbook, deck officer task planner or shipboard filing system.">
 <meta name="theme-color" content="#0b4f8a">
 <meta name="application-name" content="NaviGazer">
@@ -480,6 +480,181 @@ button.pd-tg{min-height:34px}
 .ng-upd span{flex:1 1 160px;font-weight:600}
 .ng-inst{border-left:6px solid var(--buoy)}
 </style>
+<style>
+/* ---- v4.0: BACK, Flags & Signals, Emergency, GMDSS ---- */
+.bk-b{display:inline-flex;align-items:center;gap:4px;margin:0 0 8px;padding:5px 12px 5px 8px;min-height:34px;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);background:rgba(255,255,255,.1);color:#fff;font:700 13px Barlow,sans-serif;letter-spacing:.8px;cursor:pointer;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.bk-b svg{width:16px;height:16px}
+.bk-b[hidden]{display:none}
+.bk-b.hold{background:rgba(255,255,255,.35)}
+#hTitle{cursor:pointer}
+.sos-b{position:absolute;top:0;right:96px;height:40px;min-height:0;padding:0 12px;border-radius:999px;border:2px solid #ff3b30;background:#c62828;color:#fff;font:800 14px Barlow,sans-serif;letter-spacing:1px;cursor:pointer;box-shadow:0 0 0 0 rgba(255,59,48,.7);animation:sosP 2.4s infinite}
+@keyframes sosP{0%{box-shadow:0 0 0 0 rgba(255,59,48,.6)}70%{box-shadow:0 0 0 10px rgba(255,59,48,0)}100%{box-shadow:0 0 0 0 rgba(255,59,48,0)}}
+header #hTitle{padding-right:150px}
+.bk-b:not([hidden])~#hTitle{padding-right:0}
+@media(max-width:420px){header #hTitle{font-size:30px}}
+/* waving cloth */
+.wv-s{animation:ngWave 1.5s ease-in-out infinite}
+@keyframes ngWave{0%,100%{transform:translateY(calc(var(--a) * -1px))}50%{transform:translateY(calc(var(--a) * 1px))}}
+.fl-svg{display:block;width:100%;height:auto;overflow:visible}
+/* hub */
+.fx-hero{background:linear-gradient(160deg,#0b4f8a,#06213a);color:#fff;border:0;overflow:hidden;position:relative}
+.fx-hero .t{font:700 26px "Barlow Condensed",Barlow,sans-serif}
+.fx-hero .m{color:#cfe2f5}
+.fx-row{display:flex;gap:8px;align-items:flex-end;margin-top:10px;overflow:hidden}
+.fx-row svg{width:56px;flex:none}
+.fx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px}
+.fx-card{display:flex;gap:12px;align-items:center;margin:0;text-decoration:none;color:var(--ink)}
+.fx-card .ic{flex:none;width:58px}
+.fx-card .ic svg{width:58px;height:auto;display:block}
+/* signal grid */
+.sg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.sg-c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 6px 6px;text-align:center;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+.sg-c svg{width:70px;height:auto}
+.sg-c b{font:700 18px "Barlow Condensed",Barlow,sans-serif;line-height:1}
+.sg-c small{color:var(--mute);font-size:12px;line-height:1.1}
+.sg-c[aria-pressed=true]{outline:3px solid var(--buoy)}
+.sg-big{background:linear-gradient(#bfe0ff,#eaf5ff);border-radius:14px;padding:18px 10px 10px;position:relative;overflow:hidden}
+:root[data-theme=dark] .sg-big,.ng-dk .sg-big{background:linear-gradient(#0d2b47,#133a5e)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sg-big{background:linear-gradient(#0d2b47,#133a5e)}}
+.sg-stage{max-width:420px;margin:0 auto}
+.sg-mean{font-size:19px;line-height:1.35;margin:4px 0 0;font-weight:600}
+.sg-when{border-left:6px solid var(--buoy)}
+.sg-ph{font:700 34px "Barlow Condensed",Barlow,sans-serif;letter-spacing:1px}
+.sg-nav{display:flex;justify-content:space-between;gap:8px;margin-top:10px}
+.mo-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.mo-lamp{width:54px;height:54px;border-radius:50%;background:#2a2f36;border:4px solid #555;transition:background .05s,box-shadow .05s;flex:none}
+.mo-lamp.on{background:#fff7c2;box-shadow:0 0 28px 10px #ffe680;border-color:#ffe680}
+.mo-code{font:700 30px ui-monospace,monospace;letter-spacing:4px}
+/* hoist */
+.ho-stage{display:flex;gap:10px;justify-content:center;align-items:flex-start;background:linear-gradient(#bfe0ff,#eaf5ff 70%,#cfe6f8);border-radius:14px;padding:10px;min-height:200px;overflow:hidden}
+:root[data-theme=dark] .ho-stage{background:linear-gradient(#0d2b47,#133a5e)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ho-stage{background:linear-gradient(#0d2b47,#133a5e)}}
+.ho-svg{width:min(240px,70%);height:auto;display:block}
+.ho-up{animation:hoUp 1.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes hoUp{from{transform:translateY(var(--d))}}
+.ho-key{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px;margin-top:8px}
+.ho-key button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:4px 2px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:700;font-size:12px;min-height:0}
+.ho-key svg{width:40px;height:auto}
+.ho-list{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.ho-list li{display:flex;gap:10px;align-items:center;background:var(--bg);border-radius:10px;padding:6px 10px}
+.ho-list li svg{width:44px;flex:none}
+.ho-res{font-size:18px;font-weight:600}
+/* dressing ship */
+.dr-svg{width:100%;height:auto;display:block;border-radius:14px}
+.dr-f{animation:drIn .5s ease-out both}
+@keyframes drIn{from{opacity:0;transform:scale(.2)}}
+.dr-sw{animation:drSw 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 0}
+@keyframes drSw{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+/* countries */
+.ct-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.ct-c{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:4px}
+.ct-c img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:var(--bg)}
+.ct-c b{font-size:14px;line-height:1.15}
+.ct-c small{color:var(--mute);font-size:12px}
+.ct-tag{display:inline-block;background:var(--buoy);color:#fff;border-radius:6px;padding:0 6px;font-size:11px;font-weight:700;margin-left:4px;vertical-align:1px}
+.ct-tbl{width:100%;border-collapse:collapse;font-size:15.5px}
+.ct-tbl td{padding:8px 4px;border-top:1px solid var(--line);vertical-align:top}
+.ct-tbl td:first-child{color:var(--mute);width:42%}
+.ct-tbl td b{font-size:17px}
+.ct-big{max-width:460px;margin:0 auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.25))}
+.mm-out{margin-top:10px;display:flex;gap:12px;align-items:center}
+.mm-out img{width:84px;border-radius:6px;border:1px solid var(--line)}
+/* courtesy */
+.cy-card{border-left:6px solid var(--buoy)}
+.cy-svg{width:100%;max-width:420px;height:auto;display:block;margin:6px auto;border-radius:12px}
+.cy-up{animation:cyUp 2.4s cubic-bezier(.3,.7,.2,1) both}
+@keyframes cyUp{from{transform:translateY(70px)}}
+.ck-l{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
+.ck-l input{width:22px;height:22px;min-height:0;flex:none;margin-top:2px;accent-color:var(--buoy)}
+/* quiz */
+.qz-opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.qz-opts button{border:2px solid var(--line);background:var(--card);border-radius:12px;padding:10px;min-height:56px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:4px}
+.qz-opts button svg{width:64px;height:auto}
+.qz-opts button img{width:84px;border-radius:4px}
+.qz-opts button.ok{border-color:#1f9d55;background:color-mix(in srgb,#1f9d55 18%,var(--card))}
+.qz-opts button.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 15%,var(--card))}
+.qz-q{text-align:center}
+.qz-q svg{width:min(200px,60%);height:auto}
+.qz-q img{width:min(220px,70%);border-radius:6px;border:1px solid var(--line)}
+.qz-sc{display:flex;gap:14px;justify-content:center;font-weight:700}
+.ph-tbl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.ph-tbl>div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;display:flex;gap:8px;align-items:center;cursor:pointer}
+.ph-tbl b{font:700 22px "Barlow Condensed",Barlow,sans-serif;width:22px}
+.ph-tbl small{display:block;color:var(--mute);font-family:ui-monospace,monospace;letter-spacing:2px}
+/* emergency */
+.em-hero{background:linear-gradient(150deg,#8f1515,#c62828);color:#fff;border:0}
+.em-hero .m{color:#ffd9d9}
+.em-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,46%),1fr));gap:10px}
+.em-c{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:6px;min-height:118px}
+.em-c .e{font-size:30px;line-height:1}
+.em-c b{font-size:17px;line-height:1.15}
+.em-c small{color:var(--mute);font-size:12.5px;line-height:1.25}
+.em-c.live{border-color:#ff3b30;box-shadow:0 0 0 3px rgba(255,59,48,.25)}
+.em-tim{font:700 54px ui-monospace,monospace;text-align:center;letter-spacing:2px;line-height:1.1}
+.em-go{width:100%;min-height:72px;font-size:22px;letter-spacing:1px;background:#c62828!important;color:#fff!important;border-radius:14px}
+.em-st{display:grid;gap:6px;margin:0;padding:0;list-style:none;counter-reset:es}
+.em-st li{display:flex;gap:10px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;counter-increment:es}
+.em-st li::before{content:counter(es);flex:none;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--sea);display:grid;place-items:center;font-weight:700}
+.em-st li.done{opacity:.6}
+.em-st li.done::before{content:"✓";background:#1f9d55;color:#fff}
+.em-st li span{flex:1}
+.em-st li time{font:600 13px ui-monospace,monospace;color:var(--mute);white-space:nowrap}
+.em-log{font:14px/1.5 ui-monospace,monospace;background:var(--bg);border-radius:10px;padding:10px;white-space:pre-wrap;max-height:260px;overflow:auto}
+.em-note{background:#fff4e5;color:#6b3b00;border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:10px}
+.tn-svg{width:100%;height:auto;display:block;background:#06213a;border-radius:12px}
+/* gmdss */
+.gm-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.gm-row:first-of-type{border-top:0}
+.gm-row .t{font-size:15.5px}
+.gm-row .btn{flex:none;white-space:nowrap}
+.gm-row .m{font-size:13px}
+.gm-scr{font:700 18px/1.55 ui-monospace,monospace;background:#06121d;color:#e9f3ff;border-radius:12px;padding:14px;white-space:pre-wrap;word-break:break-word}
+.gm-scr .k{color:#ff8a80}
+.gm-big .gm-scr{font-size:26px}
+.wave-hide{display:none}
+/* ---- v4.1: Formula Book ---- */
+.fb-hero{background:linear-gradient(150deg,#0b4f8a,#06213a);color:#fff;border:0;position:relative;overflow:hidden}
+.fb-hero .t{font:700 24px "Barlow Condensed",Barlow,sans-serif}
+.fb-hero .m{color:#cfe2f5}
+.fb-hero code{background:rgba(255,255,255,.12);border-radius:6px;padding:1px 6px;font-size:13px}
+.fb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(250px,100%),1fr));gap:8px}
+.fb-c{display:flex;gap:12px;align-items:center;margin:0;text-decoration:none;color:var(--ink)}
+.fb-c .ic{flex:none;width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--sea);display:grid;place-items:center;font:700 16px "Barlow Condensed",Barlow,sans-serif}
+.fb-c .ic svg{width:26px;height:26px}
+.fb-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:8px 10px}
+.fb-f label{margin:0 0 3px;font-size:13px}
+.fb-f .wide{grid-column:1/-1}
+.fb-in{display:flex;gap:6px;align-items:stretch}
+.fb-in input,.fb-in select{min-width:0;flex:1}
+.fb-in .btn,.fb-in .fb-seg{flex:none}
+.fb-seg{display:flex;flex:none;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fb-seg button{border:0;border-radius:0;min-height:44px;min-width:40px;padding:0 8px;background:var(--card);color:var(--mute);font-weight:700}
+.fb-seg button[aria-pressed=true]{background:var(--sea);color:#fff}
+.fb-u{align-self:center;color:var(--mute);font-size:13px;white-space:nowrap}
+.fb-w{font:15px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--bg);border-radius:12px;padding:10px 12px;overflow-x:auto}
+.fb-w .s{display:block;padding:3px 0}
+.fb-w .s b{font-family:Barlow,sans-serif;font-weight:700;color:var(--sea)}
+.fb-w .s i{font-style:normal;color:var(--mute);font-family:Barlow,sans-serif;font-size:13px;display:block}
+.fb-w .s.res{border-top:2px solid var(--line);margin-top:6px;padding-top:8px;font-weight:700;font-size:17px}
+.fb-ans{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}
+.fb-ans div{background:var(--soft);border-radius:12px;padding:8px 12px;flex:1 1 140px}
+.fb-ans small{display:block;color:var(--mute);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.fb-ans b{font:700 24px "Barlow Condensed",Barlow,sans-serif;color:var(--ink)}
+.fb-ans .go{background:color-mix(in srgb,#1f9d55 20%,var(--card))}
+.fb-ans .no{background:color-mix(in srgb,var(--red) 20%,var(--card))}
+.fb-err{color:var(--red);font-weight:600}
+.fb-dg{width:100%;height:auto;display:block;border-radius:12px}
+.fb-tr td,.fb-tr th{padding:4px;border-top:1px solid var(--line);text-align:left;font-size:14px}
+.fb-tr input{min-height:38px;padding:6px}
+.fb-tr{width:100%;border-collapse:collapse}
+.fb-pr{font-size:17px;line-height:1.5}
+.fb-pr b{color:var(--sea)}
+.fb-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;background:var(--soft);color:var(--sea);margin-left:6px;vertical-align:2px}
+@keyframes fbRise{from{transform:translate(var(--x0),var(--y0))}}
+.fb-rise{animation:fbRise 3s cubic-bezier(.3,.7,.3,1) both}
+.fb-bob{animation:fbBob 3s ease-in-out infinite}
+@keyframes fbBob{0%,100%{transform:translateY(0)}50%{transform:translateY(2px)}}
+</style>
 <nav id="nav">
 <a href="#today" data-r="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 4v3M12 17v3M4 12h3M17 12h3"/></svg>Today</a>
 <a href="#jobs" data-r="jobs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v15H4zM8 3v4M16 3v4M4 10h16"/></svg>Jobs</a>
@@ -750,7 +925,7 @@ const jobCard=j=>{const p=prog(j),st=status(j),c=S.contracts.find(x=>x.id===j.co
 // ---------- views ----------
 const V={};
 V.today=()=>{const c=active(),t=today(),[y,w]=isoW(new Date());
-header('NaviGazer',`<span style="display:block;font-weight:600;opacity:.95">The Digital Companion for Deck Officers</span>${c?esc(c.vessel)+(c.rank?' · '+esc(c.rank):''):'No active contract'} · ${fmt(t)} · Week ${w}`,`<div class="mode" role="group" aria-label="Ship status"><button id="mSea" aria-pressed="${S.mode==='sea'}">At sea</button><button id="mPort" aria-pressed="${S.mode==='port'}">In port</button></div><a href="#sync" class="syncStat" style="display:block;color:#fff;opacity:.85;font-size:13px;margin-top:10px">${esc(syncText())}</a>`);
+header('NaviGazer',`<span style="display:block;font-weight:600;opacity:.95">A Digital Companion App for Seafarers</span>${c?esc(c.vessel)+(c.rank?' · '+esc(c.rank):''):'No active contract'} · ${fmt(t)} · Week ${w}`,`<div class="mode" role="group" aria-label="Ship status"><button id="mSea" aria-pressed="${S.mode==='sea'}">At sea</button><button id="mPort" aria-pressed="${S.mode==='port'}">In port</button></div><a href="#sync" class="syncStat" style="display:block;color:#fff;opacity:.85;font-size:13px;margin-top:10px">${esc(syncText())}</a>`);
 const due=allT().filter(x=>x.rep!=='event'&&(!x.mode||x.mode===S.mode)).map(x=>{const k=period(x.rep,t);const j=S.jobs.find(j=>j.tpl===x.id&&j.period===k&&(!c||j.con===c.id));return{x,j,dd:dueDate(x,t)}}).filter(o=>!o.j||status(o.j)!=='Done');
 const shown=new Set(due.filter(o=>o.j).map(o=>o.j.id));
 const open=S.jobs.filter(j=>!shown.has(j.id)&&status(j)!=='Done');
@@ -4122,11 +4297,622 @@ function tApply(t){const h=document.documentElement;if(t==='auto')delete h.datas
 const _vm4=V.more;V.more=()=>{_vm4();const t=tGet();$('view').insertAdjacentHTML('afterbegin',`<div class="card"><div class="t">Appearance</div><div class="m">Auto follows your phone’s setting. The ☾ / ☀ button at the top switches quickly.</div><div class="chips th-ch" style="margin-top:8px">${[['auto','Auto'],['light','☀ Light'],['dark','☾ Dark']].map(([k,l])=>`<button data-th="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div></div>`);
  $('view').querySelectorAll('[data-th]').forEach(b=>b.onclick=()=>{tApply(b.dataset.th);V.more()})};
 }
+// ---------- v4.0: BACK button, Flags & Signals, Country flags & codes, Emergency Mode, GMDSS Corner ----------
+const NG4={tab:{flags:'tools',sig:'tools',sigp4:'tools',hoist:'tools',dress:'tools',fquiz:'tools',morse:'tools',ctry:'tools',ctryp4:'tools',sos:'tools',sosp4:'tools',gmdss:'tools'}};
+{
+const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}},LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+const hd=(t,s)=>header(t,s);
+const dayK=()=>{const d=new Date();return String.fromCharCode(65+(Math.floor((d-d.getTimezoneOffset()*6e4)/864e5)%26))};
+const nid=(()=>{let n=0;return()=>'n4'+(++n)+Math.random().toString(36).slice(2,5)})();
+
+// ===== BACK button (every page except Today) =====
+{const hi=document.querySelector('header .in'),h1=$('hTitle');
+ if(hi&&h1&&!$('bkB')){const b=document.createElement('button');b.id='bkB';b.className='bk-b';b.type='button';b.setAttribute('aria-label','Back (hold for Today)');b.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>BACK';hi.insertBefore(b,h1);
+  const sk='ng-hist',get=()=>{try{return JSON.parse(sessionStorage.getItem(sk))||[]}catch(_){return[]}},put=a=>{try{sessionStorage.setItem(sk,JSON.stringify(a.slice(-60)))}catch(_){}};
+  const cur=()=>{const h=location.hash||'#today';return h==='#'?'#today':h};
+  const track=()=>{const h=cur(),st=get();if(st.length>1&&st[st.length-2]===h)st.pop();else if(st[st.length-1]!==h)st.push(h);put(st);b.hidden=h==='#today'};
+  const home=()=>{put(['#today']);if(cur()!=='#today')location.hash='#today'};
+  addEventListener('hashchange',track);track();
+  let hold=0,long=false;const down=()=>{long=false;b.classList.add('hold');hold=setTimeout(()=>{long=true;b.classList.remove('hold');try{navigator.vibrate?.(30)}catch(_){}home()},600)},up=()=>{clearTimeout(hold);b.classList.remove('hold')};
+  b.addEventListener('pointerdown',down);['pointerup','pointerleave','pointercancel'].forEach(e=>b.addEventListener(e,up));b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.onclick=()=>{if(long)return;const st=get(),h=cur();if(st.length>1){const prev=st[st.length-2];history.back();setTimeout(()=>{if(cur()===h)location.hash=prev},350)}else home()};
+  h1.title='Go to Today';h1.onclick=home}
+ if(hi&&!$('sosB')){const s=document.createElement('button');s.id='sosB';s.className='sos-b';s.type='button';s.textContent='SOS';s.setAttribute('aria-label','Emergency mode');s.onclick=()=>{location.hash='#sos'};hi.append(s)}}
+
+// ===== ICS signal flags (drawn in code; 60 × 40) =====
+const C={R:'#d8262c',Y:'#ffcc00',B:'#1d4fa3',K:'#141414',W:'#ffffff'};
+const r=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}"/>`,p=(pts,f)=>`<polygon points="${pts}" fill="${f}"/>`;
+const FLAG_ART={
+A:r(0,0,30,40,C.W)+r(30,0,30,40,C.B),B:r(0,0,60,40,C.R),
+C:[C.B,C.W,C.R,C.W,C.B].map((c,i)=>r(0,i*8,60,8,c)).join(''),
+D:r(0,0,60,40,C.Y)+r(0,10,60,20,C.B),E:r(0,0,60,20,C.B)+r(0,20,60,20,C.R),
+F:r(0,0,60,40,C.W)+p('30,0 60,20 30,40 0,20',C.R),
+G:[0,1,2,3,4,5].map(i=>r(i*10,0,10,40,i%2?C.B:C.Y)).join(''),
+H:r(0,0,30,40,C.W)+r(30,0,30,40,C.R),
+I:r(0,0,60,40,C.Y)+`<circle cx="30" cy="20" r="11" fill="${C.K}"/>`,
+J:r(0,0,60,40,C.B)+r(0,13.3,60,13.4,C.W),K:r(0,0,30,40,C.Y)+r(30,0,30,40,C.B),
+L:r(0,0,30,20,C.Y)+r(30,0,30,20,C.K)+r(0,20,30,20,C.K)+r(30,20,30,20,C.Y),
+M:r(0,0,60,40,C.B)+`<path d="M0 0L60 40M60 0L0 40" stroke="${C.W}" stroke-width="8"/>`,
+N:[...Array(16)].map((_,i)=>r((i%4)*15,Math.floor(i/4)*10,15,10,((i%4)+Math.floor(i/4))%2?C.W:C.B)).join(''),
+O:p('0,0 60,0 60,40',C.R)+p('0,0 0,40 60,40',C.Y),
+P:r(0,0,60,40,C.B)+r(20,13,20,14,C.W),Q:r(0,0,60,40,C.Y),
+R:r(0,0,60,40,C.R)+r(25,0,10,40,C.Y)+r(0,15,60,10,C.Y),
+S:r(0,0,60,40,C.W)+r(20,13,20,14,C.B),
+T:r(0,0,20,40,C.R)+r(20,0,20,40,C.W)+r(40,0,20,40,C.B),
+U:r(0,0,30,20,C.R)+r(30,0,30,20,C.W)+r(0,20,30,20,C.W)+r(30,20,30,20,C.R),
+V:r(0,0,60,40,C.W)+`<path d="M0 0L60 40M60 0L0 40" stroke="${C.R}" stroke-width="8"/>`,
+W:r(0,0,60,40,C.B)+r(8,8,44,24,C.W)+r(18,14,24,12,C.R),
+X:r(0,0,60,40,C.W)+r(25,0,10,40,C.B)+r(0,15,60,10,C.B),
+Y:r(0,0,60,40,C.Y)+`<g stroke="${C.R}" stroke-width="5">${[-40,-28,-16,-4,8,20,32,44,56].map(x=>`<path d="M${x} 40L${x+40} 0"/>`).join('')}</g>`,
+Z:p('0,0 60,0 30,20',C.Y)+p('0,0 30,20 0,40',C.K)+p('0,40 30,20 60,40',C.R)+p('60,0 60,40 30,20',C.B),
+'1':r(0,0,60,40,C.W)+`<circle cx="22" cy="20" r="9" fill="${C.R}"/>`,'2':r(0,0,60,40,C.B)+`<circle cx="22" cy="20" r="9" fill="${C.W}"/>`,
+'3':r(0,0,20,40,C.R)+r(20,0,20,40,C.W)+r(40,0,20,40,C.B),'4':r(0,0,60,40,C.R)+r(17,0,9,40,C.W)+r(0,15.5,60,9,C.W),
+'5':r(0,0,30,40,C.Y)+r(30,0,30,40,C.B),'6':r(0,0,60,20,C.K)+r(0,20,60,20,C.W),'7':r(0,0,60,20,C.Y)+r(0,20,60,20,C.R),
+'8':r(0,0,60,40,C.W)+r(17,0,9,40,C.R)+r(0,15.5,60,9,C.R),
+'9':r(0,0,30,20,C.W)+r(30,0,30,20,C.K)+r(0,20,30,20,C.R)+r(30,20,30,20,C.Y),
+'0':r(0,0,20,40,C.Y)+r(20,0,20,40,C.R)+r(40,0,20,40,C.Y),
+S1:r(0,0,60,40,C.B)+p('0,6 50,20 0,34',C.Y),S2:r(0,0,26,40,C.B)+r(26,0,34,40,C.W),S3:r(0,0,60,40,C.W)+r(0,13,60,14,C.K),
+AP:[C.R,C.W,C.R,C.W,C.R].map((c,i)=>r(i*12,0,12,40,c)).join('')};
+const SHAPE=k=>/^[A-Z]$/.test(k)?(k==='A'||k==='B'?'M0 0H60L45 20L60 40H0Z':'M0 0H60V40H0Z'):/^S\d$/.test(k)?'M0 0L60 20L0 40Z':'M0 0L60 14V26L0 40Z';
+const PHON={A:'Alfa',B:'Bravo',C:'Charlie',D:'Delta',E:'Echo',F:'Foxtrot',G:'Golf',H:'Hotel',I:'India',J:'Juliett',K:'Kilo',L:'Lima',M:'Mike',N:'November',O:'Oscar',P:'Papa',Q:'Quebec',R:'Romeo',S:'Sierra',T:'Tango',U:'Uniform',V:'Victor',W:'Whiskey',X:'X-ray',Y:'Yankee',Z:'Zulu'};
+const SAY={A:'AL-FAH',B:'BRAH-VOH',C:'CHAR-LEE',D:'DELL-TAH',E:'ECK-OH',F:'FOKS-TROT',G:'GOLF',H:'HOH-TELL',I:'IN-DEE-AH',J:'JEW-LEE-ETT',K:'KEY-LOH',L:'LEE-MAH',M:'MIKE',N:'NO-VEM-BER',O:'OSS-CAH',P:'PAH-PAH',Q:'KEH-BECK',R:'ROW-ME-OH',S:'SEE-AIR-RAH',T:'TANG-GO',U:'YOU-NEE-FORM',V:'VIK-TAH',W:'WISS-KEY',X:'ECKS-RAY',Y:'YANG-KEY',Z:'ZOO-LOO'};
+const NUMSAY={'0':'ZE-RO','1':'WUN','2':'TOO','3':'TREE','4':'FOW-ER','5':'FIFE','6':'SIX','7':'SEV-EN','8':'AIT','9':'NIN-ER'};
+const MORSE={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..','1':'.----','2':'..---','3':'...--','4':'....-','5':'.....','6':'-....','7':'--...','8':'---..','9':'----.','0':'-----'};
+// Single-flag meanings in plain words (International Code of Signals), plus where you meet them on board
+const MEAN={A:['I have a diver down; keep well clear at slow speed.','Diving or survey boats alongside, harbour works. You see it as a rigid board at night too.'],
+B:['I am taking in, discharging or carrying dangerous goods.','Tankers and DG ships in port. Flown by day; an all-round red light at night in many ports.'],
+C:['Yes (affirmative), or the preceding group means yes.','Answers in flag and light signalling.'],
+D:['Keep clear of me; I am manoeuvring with difficulty.','A ship with a steering or engine problem in a channel.'],
+E:['I am altering my course to starboard.','Same meaning as one short blast (Rule 34).'],
+F:['I am disabled; communicate with me.','A broken-down ship waiting for help.'],
+G:['I require a pilot.','Approaching a pilot station. (Fishing vessels close together: I am hauling nets.)'],
+H:['I have a pilot on board.','Hoist as soon as the pilot is on board; lower when he leaves.'],
+I:['I am altering my course to port.','Same meaning as two short blasts (Rule 34).'],
+J:['I am on fire and have dangerous cargo on board: keep well clear of me. (Or: I am leaking dangerous cargo.)','A real emergency signal. Keep clear and listen on VHF.'],
+K:['I wish to communicate with you.','Often followed by the channel or by light signals. With one numeral: I wish to communicate by that means.'],
+L:['You should stop your vessel instantly.','Port or patrol authorities. In harbour: you should stop immediately.'],
+M:['My vessel is stopped and making no way through the water.','Ships drifting, waiting for orders or a berth.'],
+N:['No (negative), or the preceding group should be read as negative.','Answers in flag and light signalling.'],
+O:['Man overboard!','Hoist at once when someone falls in the water. Every ship nearby should keep a lookout.'],
+P:['In harbour: all persons should report on board as the vessel is about to proceed to sea.','The “Blue Peter”, hoisted before sailing. At sea, fishing vessels: my nets are fast on an obstruction.'],
+Q:['My vessel is healthy and I request free pratique.','Arrival in a new country before health clearance, when the port asks for it.'],
+R:['No single-letter meaning in the International Code.','Used only in groups (for example RU). Do not fly it alone.'],
+S:['I am operating astern propulsion.','Same meaning as three short blasts (Rule 34).'],
+T:['Keep clear of me; I am engaged in pair trawling.','Fishing grounds.'],
+U:['You are running into danger.','Shore stations and other ships warning you.'],
+V:['I require assistance.','Not distress: help needed, for example a tow.'],
+W:['I require medical assistance.','Injury or illness on board.'],
+X:['Stop carrying out your intentions and watch for my signals.','Warning from another ship or the shore.'],
+Y:['I am dragging my anchor.','Anchorages in strong wind. Check your own anchor too.'],
+Z:['I require a tug.','Port approaches. (Fishing vessels close together: I am shooting nets.)']};
+const PEN={S1:'1st substitute',S2:'2nd substitute',S3:'3rd substitute',AP:'Answering (code) pennant'};
+const PEN_MEAN={S1:['Repeats the first flag of the same class (letters or numerals) counted from the top of the hoist.','Lets you hoist “AA” or “1100” with only one set of flags.'],S2:['Repeats the second flag of the same class from the top.','Example: in “ABB” the third flag is the 2nd substitute.'],S3:['Repeats the third flag of the same class from the top.','Example: in “ABCC” the last flag is the 3rd substitute.'],AP:['Answering pennant: hoisted “at the dip” to say a signal is seen, close up when understood. Also the decimal point in numbers.','Code pennant above a hoist: the signal is from the International Code.']};
+const ALL=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ',...'1234567890','S1','S2','S3','AP'];
+const label=k=>PHON[k]||(PEN[k])||('Numeral pennant '+k);
+// flat flag (static) or waving cloth
+function flagSvg(k,o={}){const id=nid(),s=SHAPE(k),art=FLAG_ART[k];if(!art)return'';const wave=o.wave,N=wave?(o.n||12):1,amp=o.amp??2.4;
+ let body='';if(!wave)body=`<g clip-path="url(#${id})">${art}</g>`;else{for(let i=0;i<N;i++){const x=i*60/N;body+=`<clipPath id="${id}s${i}"><rect x="${x-.15}" y="-6" width="${60/N+.3}" height="52"/></clipPath><g clip-path="url(#${id}s${i})"><g class="wv-s" style="--a:${(amp*(i/(N-1))).toFixed(2)};animation-delay:${(-i*.09).toFixed(2)}s"><g clip-path="url(#${id})">${art}</g></g></g>`}
+  body+=`<defs><linearGradient id="${id}g" x1="0" x2="1" spreadMethod="reflect"><stop offset="0" stop-color="#000" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".18"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="1 0" dur="1.5s" repeatCount="indefinite"/></linearGradient></defs><path d="${s}" fill="url(#${id}g)" style="mix-blend-mode:multiply" pointer-events="none"/>`}
+ return`<svg class="fl-svg${o.cls?' '+o.cls:''}" viewBox="${wave?'-2 -5 64 50':'-1 -1 62 42'}" role="img" aria-label="${esc(label(k))} flag"><clipPath id="${id}"><path d="${s}"/></clipPath>${body}${wave?'':`<path d="${s}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width=".8"/>`}</svg>`}
+
+// ===== Morse player =====
+let AC=null;const mPlay=(txt,lamp,unit=110)=>{const seq=[];for(const ch of String(txt).toUpperCase()){if(ch===' '){seq.push([0,unit*4]);continue}const m=MORSE[ch];if(!m)continue;[...m].forEach((s,i)=>{seq.push([1,s==='.'?unit:unit*3]);if(i<m.length-1)seq.push([0,unit])});seq.push([0,unit*3])}
+ try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume?.()}catch(_){AC=null}
+ let t=0;const t0=AC?AC.currentTime+.05:0;
+ seq.forEach(([on,d])=>{if(on){const st=t;setTimeout(()=>lamp&&lamp.classList.add('on'),st);setTimeout(()=>lamp&&lamp.classList.remove('on'),st+d);if(AC){const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=680;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(0,t0+st/1e3);g.gain.linearRampToValueAtTime(.25,t0+st/1e3+.008);g.gain.setValueAtTime(.25,t0+(st+d)/1e3-.01);g.gain.linearRampToValueAtTime(0,t0+(st+d)/1e3);o.start(t0+st/1e3);o.stop(t0+(st+d)/1e3+.02)}}t+=d});return t};
+
+// ===== Hub =====
+V.flags=()=>{hd('Flags & Signals','Signal flags, country flags and codes, Morse, quiz');const v=$('view');
+ const k=dayK();
+ v.innerHTML=`<div class="card fx-hero"><div class="t">International Code of Signals</div><div class="m">40 flags drawn in the app, waving in the wind. Tap any flag to learn it.</div><div class="fx-row">${['N','C','O','G','H','B','Q','P'].map((f,i)=>`<a href="#sig-${f}" style="display:block;width:56px;flex:none">${flagSvg(f,{wave:1,amp:1.6})}</a>`).join('')}</div></div>
+ <div class="fx-grid">
+ ${[['#sig','A','Signal flags','A–Z, numeral pennants, substitutes: meaning, phonetic and Morse'],['#hoist','K','Hoist builder & reader','Type a signal and watch it run up the halyard, or read a hoist'],['#dress','P','Dressing ship','The full flag line, bow to stern, animated'],['#ctry','','Country flags & codes','About 250 flags with ISO codes, MMSI MID and more. MMSI lookup'],['#morse','E','Morse & phonetic alphabet','Signal lamp, sound, ALFA to ZULU and numbers'],['#fquiz','Q','Flag quiz','Signal flags, meanings, Morse and countries, with a streak']].map(([h,f,t,m])=>`<a class="card link fx-card" href="${h}"><div class="ic">${f?flagSvg(f):`<svg viewBox="0 0 60 40"><rect width="60" height="40" rx="3" fill="#0038a8"/><path d="M0 20H60V40H0Z" fill="#ce1126"/><path d="M0 0L34 20L0 40Z" fill="#fff"/><circle cx="11" cy="20" r="4" fill="#fcd116"/></svg>`}</div><div><div class="t">${t}</div><div class="m">${m}</div></div></a>`).join('')}
+ </div>
+ <a class="card link sg-when" href="#sig-${k}" style="display:flex;gap:12px;align-items:center;margin-top:10px"><div style="width:70px;flex:none">${flagSvg(k,{wave:1})}</div><div><div class="t">Flag of the day: ${k} · ${PHON[k]}</div><div class="m">${esc(MEAN[k][0])}</div></div></a>`};
+
+// ===== Signal flags list & detail =====
+V.sig=()=>{hd('Signal flags','International Code of Signals · tap a flag');const v=$('view'),grp=(t,ks)=>`<div class="sec"><h2>${t}</h2></div><div class="sg-grid">${ks.map(k=>`<a class="sg-c" href="#sig-${k}">${flagSvg(k)}<b>${/^[A-Z]$/.test(k)?k:k.replace('S','Sub ').replace('AP','Ans.')}</b><small>${esc(PHON[k]||PEN[k]||NUMSAY[k])}</small></a>`).join('')}</div>`;
+ v.innerHTML=`<div class="card"><div class="m">Single letters have urgent or common meanings. Two-letter groups and more are in the International Code of Signals book on your bridge. Flags with a notch (A, B) are “swallow-tailed”.</div></div>`+grp('Alphabet flags',[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'])+grp('Numeral pennants',[...'1234567890'])+grp('Substitutes & answering pennant',['S1','S2','S3','AP'])};
+V.sigp4=k=>{k=String(k||'').toUpperCase();if(!FLAG_ART[k]){location.hash='#sig';return}const i=ALL.indexOf(k),pv=ALL[(i+ALL.length-1)%ALL.length],nx=ALL[(i+1)%ALL.length];
+ const isL=/^[A-Z]$/.test(k),isN=/^\d$/.test(k),mn=isL?MEAN[k]:isN?[`Numeral ${k} in a hoist of numbers (for example a course, time or position).`,'Numbers are made with numeral pennants; the answering pennant is the decimal point.']:PEN_MEAN[k];
+ hd(isL?`${k} · ${PHON[k]}`:label(k),isL?'Alphabet flag':isN?'Numeral pennant':'Substitute / pennant');
+ const v=$('view');v.innerHTML=`<div class="sg-big"><svg viewBox="0 0 300 210" style="position:absolute;inset:0;width:100%;height:100%" preserveAspectRatio="none" aria-hidden="true"><path d="M0 190 Q75 180 150 190 T300 190 V210 H0Z" fill="rgba(11,79,138,.25)"><animate attributeName="d" dur="4s" repeatCount="indefinite" values="M0 190 Q75 180 150 190 T300 190 V210 H0Z;M0 190 Q75 200 150 190 T300 190 V210 H0Z;M0 190 Q75 180 150 190 T300 190 V210 H0Z"/></path></svg>
+ <div class="sg-stage" style="display:flex;align-items:flex-start;gap:0;position:relative"><svg viewBox="0 0 10 200" style="width:10px;height:auto;flex:none;align-self:stretch" preserveAspectRatio="none"><rect x="3" y="0" width="4" height="200" fill="#8a96a3"/><circle cx="5" cy="3" r="4" fill="#c5ced8"/></svg><div style="flex:1;padding-top:10px;--d:120px" class="ho-up">${flagSvg(k,{wave:1,amp:2.6,n:24})}</div></div></div>
+ <div class="card" style="margin-top:10px"><div class="row" style="justify-content:space-between;flex-wrap:wrap"><div>${isL?`<div class="sg-ph">${PHON[k].toUpperCase()}</div><div class="m">Say: ${SAY[k]}</div>`:isN?`<div class="sg-ph">${k}</div><div class="m">Say: ${NUMSAY[k]}</div>`:`<div class="sg-ph">${esc(label(k))}</div>`}</div>
+ ${MORSE[k]?`<div class="mo-row"><div class="mo-lamp" id="sgL"></div><div><div class="mo-code">${MORSE[k].replace(/\./g,'•').replace(/-/g,'—')}</div><button class="btn alt" id="sgM">▶ Flash & sound</button></div></div>`:''}</div>
+ <p class="sg-mean">${esc(mn[0])}</p></div>
+ <div class="card sg-when"><div class="t">When you’ll see it</div><div class="m" style="font-size:15px">${esc(mn[1])}</div></div>
+ ${isL&&MORSE[k]?`<div class="card"><div class="t">By light or sound</div><div class="m">The same single-letter meaning applies when it is sent by light or sound in Morse: ${MORSE[k].replace(/\./g,'•').replace(/-/g,'—')}.${'EIS'.includes(k)?' Watch out: E, I and S by sound are also manoeuvring signals under COLREGs Rule 34.':''}</div></div>`:''}
+ <div class="sg-nav"><a class="btn alt" href="#sig-${pv}" style="text-decoration:none">‹ ${esc(pv)}</a><a class="btn alt" href="#hoist" style="text-decoration:none">Hoist builder</a><a class="btn alt" href="#sig-${nx}" style="text-decoration:none">${esc(nx)} ›</a></div>`;
+ const m=$('sgM');if(m)m.onclick=()=>mPlay(k,$('sgL'))};
+
+// ===== Hoist builder & reader =====
+const TWO={AC:'I am abandoning my vessel.',AN:'I need a doctor.',BR:'I require a helicopter.',CB:'I require immediate assistance.',DV:'I am drifting.',EF:'SOS / MAYDAY has been cancelled.',GW:'Man overboard. Please take action to pick him up.',JL:'You are running the risk of going aground.',NC:'I am in distress and require immediate assistance.',PD:'Your navigation light(s) are not visible.',PP:'Keep well clear of me.',QD:'I am going ahead.',QT:'I am going astern.',QQ:'I require health clearance.',RU:'Keep clear of me; I am manoeuvring with difficulty.',SO:'You should stop your vessel instantly.',UM:'The harbour is closed to traffic.',YU:'I am going to communicate with your station by means of the International Code of Signals.',ZL:'Your signal has been received but not understood.'};
+const toHoist=txt=>{const out=[],seen={L:[],N:[]};for(const ch of String(txt).toUpperCase()){if(!/[A-Z0-9]/.test(ch))continue;const cl=/\d/.test(ch)?'N':'L',j=seen[cl].indexOf(ch);if(j>=0&&j<3){out.push('S'+(j+1));seen[cl].push(ch)}else{out.push(ch);seen[cl].push(ch)}if(out.length>=8)break}return out};
+const fromHoist=fl=>{const seen={L:[],N:[]},cls=[];let last='L';return fl.map(f=>{if(/^S\d$/.test(f)){const arr=seen[last],c=arr[+f[1]-1]||'?';arr.push(c);return c}if(f==='AP')return'.';const cl=/\d/.test(f)?'N':'L';last=cl;seen[cl].push(f);return f}).join('')};
+const hoistSvg=(fl,anim=true)=>{const n=fl.length||1,H=n*46+40,id=nid();return`<svg class="ho-svg" viewBox="0 -6 120 ${H+6}" role="img" aria-label="Signal hoist ${esc(fl.join(' '))}"><rect x="10" y="-6" width="5" height="${H+6}" fill="#8a96a3"/><circle cx="12.5" cy="-2" r="5" fill="#c5ced8"/><path d="M15 2H24V${H-10}H15" fill="none" stroke="#5b6670" stroke-width="1.2"/>
+ <g class="${anim?'ho-up':''}" style="--d:${H}px">${fl.map((f,i)=>`<g transform="translate(24 ${6+i*46})"><path d="M0 0V44" stroke="#5b6670" stroke-width="1"/><svg x="0" y="0" width="84" height="56" viewBox="-2 -5 64 50">${flagSvg(f,{wave:1,amp:2}).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg></g>`).join('')}</g></svg>`};
+let hoTxt='NC',hoRead=[];
+V.hoist=()=>{hd('Hoist builder & reader','Type a signal, watch it hoisted. Or tap flags to read a hoist.');const v=$('view');
+ const build=()=>{const fl=toHoist(hoTxt);$('hoS').innerHTML=fl.length?hoistSvg(fl):'<p class="m">Type letters or numbers</p>';
+  $('hoL').innerHTML=fl.map((f,i)=>`<li>${flagSvg(f)}<div><b>${i+1}. ${esc(label(f))}</b><div class="m">${/^S\d$/.test(f)?'Repeats a flag above (substitute)':esc(MORSE[f]?MORSE[f].replace(/\./g,'•').replace(/-/g,'—'):'')}</div></div></li>`).join('');
+  const t=hoTxt.toUpperCase().replace(/[^A-Z0-9]/g,'');$('hoM').innerHTML=TWO[t]?`<b>${t}</b>: ${esc(TWO[t])}`:t.length===1&&MEAN[t]?`<b>${t}</b>: ${esc(MEAN[t][0])}`:t?'Not in the common-signal list here. Look it up in the ICS book.':''};
+ const read=()=>{const s=fromHoist(hoRead);$('rdS').innerHTML=hoRead.length?hoistSvg(hoRead,false):'<p class="m" style="padding:30px 0">Tap flags below, top flag first</p>';$('rdT').textContent=s||'–';const t=s.replace(/[^A-Z0-9]/g,'');$('rdM').innerHTML=TWO[t]?esc(TWO[t]):t.length===1&&MEAN[t]?esc(MEAN[t][0]):t?'Not in the common list. Check the ICS book on the bridge.':''};
+ v.innerHTML=`<div class="chips" style="margin-bottom:10px"><button id="hoA" aria-pressed="true">Build a hoist</button><button id="hoB" aria-pressed="false">Read a hoist</button></div>
+ <div id="hoBuild"><div class="card"><label for="hoI">Signal (letters/numbers, up to 8 flags)</label><input id="hoI" value="${esc(hoTxt)}" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" style="font:700 22px ui-monospace,monospace;letter-spacing:4px;text-transform:uppercase">
+ <div class="chips" style="margin-top:8px">${Object.keys(TWO).slice(0,10).map(k=>`<button data-ex="${k}">${k}</button>`).join('')}<button data-ex="AA">AA</button><button data-ex="1100">1100</button></div>
+ <p class="ho-res" id="hoM" style="margin:10px 0 0"></p></div>
+ <div class="ho-stage" id="hoS"></div><div class="card" style="margin-top:10px"><div class="t">Flags, top to bottom</div><ul class="ho-list" id="hoL"></ul><p class="m" style="margin-top:8px">Repeated letters use substitutes, so one set of flags is enough. Flags are hoisted top to bottom in reading order.</p></div></div>
+ <div id="hoRead" hidden><div class="card"><div class="row" style="justify-content:space-between"><div><div class="m">Reads as</div><div class="sg-ph" id="rdT">–</div></div><button class="btn alt" id="rdC">Clear</button></div><p class="ho-res" id="rdM"></p></div>
+ <div class="ho-stage" id="rdS"></div><div class="ho-key">${ALL.map(k=>`<button data-rk="${k}">${flagSvg(k)}${esc(/^S/.test(k)?'Sub'+k[1]:k==='AP'?'Ans':k)}</button>`).join('')}</div></div>
+ <div class="card" style="margin-top:10px"><div class="t">Common two-letter signals</div><div class="m" style="margin-bottom:6px">A short list of signals officers meet. The full list is in the International Code of Signals.</div>${Object.entries(TWO).map(([k,m])=>`<div class="gm-row" data-ex="${k}" style="cursor:pointer"><div style="display:flex;gap:4px;width:70px;flex:none">${[...k].map(c=>`<span style="width:32px">${flagSvg(c)}</span>`).join('')}</div><div style="flex:1"><b>${k}</b> <span class="m" style="display:inline">${esc(m)}</span></div></div>`).join('')}</div>`;
+ $('hoI').oninput=e=>{hoTxt=e.target.value;build()};
+ v.onclick=e=>{const ex=e.target.closest('[data-ex]');if(ex){hoTxt=ex.dataset.ex;$('hoI').value=hoTxt;$('hoA').click();build();scrollTo({top:0,behavior:'smooth'});return}
+  const rk=e.target.closest('[data-rk]');if(rk&&hoRead.length<8){hoRead.push(rk.dataset.rk);read();return}};
+ $('rdC').onclick=()=>{hoRead=[];read()};
+ $('hoA').onclick=()=>{$('hoA').setAttribute('aria-pressed','true');$('hoB').setAttribute('aria-pressed','false');$('hoBuild').hidden=false;$('hoRead').hidden=true};
+ $('hoB').onclick=()=>{$('hoB').setAttribute('aria-pressed','true');$('hoA').setAttribute('aria-pressed','false');$('hoBuild').hidden=true;$('hoRead').hidden=false};
+ build();read()};
+
+// ===== Dressing ship =====
+const DRESS=['A','B','2','U','J','1','K','E','3','G','H','6','I','V','5','F','L','4','D','M','7','P','O','S3','R','N','S1','S','T','0','C','X','9','W','Q','8','Z','Y','S2'];
+V.dress=()=>{hd('Dressing ship','Flags from stem to masthead to stern, for celebrations in port');const v=$('view'),n=DRESS.length;
+ const bow=[40,188],mast=[300,40],stern=[540,150],pts=[];for(let i=0;i<n;i++){const t=i/(n-1);let x,y;if(t<.5){const u=t/.5;x=bow[0]+(mast[0]-bow[0])*u;y=bow[1]+(mast[1]-bow[1])*u+Math.sin(u*Math.PI)*16}else{const u=(t-.5)/.5;x=mast[0]+(stern[0]-mast[0])*u;y=mast[1]+(stern[1]-mast[1])*u+Math.sin(u*Math.PI)*14}pts.push([x,y])}
+ v.innerHTML=`<div class="card" style="padding:8px"><svg class="dr-svg" viewBox="0 0 580 300" role="img" aria-label="Bulk carrier dressed overall with signal flags">
+ <defs><linearGradient id="drSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5aa8ec"/><stop offset="1" stop-color="#cfe9ff"/></linearGradient></defs>
+ <rect width="580" height="300" fill="url(#drSky)"/><circle cx="500" cy="50" r="22" fill="#fff4c2"/>
+ <path d="M0 250 Q145 240 290 250 T580 250 V300 H0Z" fill="#1f6fb5"><animate attributeName="d" dur="5s" repeatCount="indefinite" values="M0 250 Q145 240 290 250 T580 250 V300 H0Z;M0 250 Q145 260 290 250 T580 250 V300 H0Z;M0 250 Q145 240 290 250 T580 250 V300 H0Z"/></path>
+ <path d="M30 190 L560 190 L545 250 L60 250 Z" fill="#7a2a20"/><path d="M30 190 L560 190 L556 205 L36 205Z" fill="#232a33"/>
+ <rect x="470" y="140" width="62" height="50" fill="#f3f5f7"/><rect x="476" y="148" width="50" height="6" fill="#2b3640"/><rect x="510" y="120" width="12" height="20" fill="#d84315"/>
+ ${[100,170,240,330,400].map(x=>`<rect x="${x}" y="180" width="52" height="10" fill="#3c4a57"/>`).join('')}
+ <rect x="298" y="40" width="5" height="150" fill="#cfd6dd"/><rect x="38" y="178" width="4" height="12" fill="#cfd6dd"/>
+ <path d="M${pts.map(p=>p.join(' ')).join(' L')}" fill="none" stroke="#2b3640" stroke-width="1"/>
+ ${pts.map(([x,y],i)=>`<g transform="translate(${x-7} ${y+1})"><g class="dr-f" style="animation-delay:${(i*.12).toFixed(2)}s"><g class="dr-sw" style="animation-delay:${(-i*.21).toFixed(2)}s"><svg width="14" height="10" viewBox="-1 -1 62 42" overflow="visible">${flagSvg(DRESS[i]).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg></g></g></g>`).join('')}
+ </svg></div>
+ <div class="card"><div class="t">How it’s done</div><div class="m" style="font-size:15px">“Dressing overall” runs a line of signal flags from the stem, up over the masthead, down to the stern, in port on national days and celebrations. A mixed order keeps colours spread out. Shown here: ${DRESS.map(k=>esc(/^S/.test(k)?'Sub'+k[1]:k)).join(' · ')}. Follow the Master’s or port’s instructions for the day and the times.</div></div>
+ <button class="btn alt" id="drR">↻ Replay</button>`;
+ $('drR').onclick=()=>V.dress()};
+
+// ===== Morse & phonetic =====
+V.morse=()=>{hd('Morse & phonetic alphabet','Tap a letter to see and hear it');const v=$('view');
+ v.innerHTML=`<div class="card"><label for="moI">Send a word by signal lamp</label><div class="row"><input id="moI" value="SOS" maxlength="20" autocapitalize="characters" style="text-transform:uppercase;font:700 20px ui-monospace,monospace;letter-spacing:3px"><button class="btn buoy" id="moP">▶</button></div>
+ <div class="mo-row" style="margin-top:12px"><div class="mo-lamp" id="moL"></div><div class="mo-code" id="moC" style="font-size:22px"></div></div>
+ <label for="moS" style="margin-top:10px">Speed</label><input id="moS" type="range" min="60" max="220" value="110" style="padding:0;min-height:0;accent-color:var(--buoy);direction:rtl"></div>
+ <div class="sec"><h2>Letters</h2><small>ICS spelling</small></div><div class="ph-tbl">${Object.keys(PHON).map(k=>`<div data-mo="${k}"><b>${k}</b><div><div>${PHON[k]}</div><small>${MORSE[k].replace(/\./g,'•').replace(/-/g,'—')}</small></div></div>`).join('')}</div>
+ <div class="sec"><h2>Numbers</h2><small>say it this way on VHF</small></div><div class="ph-tbl">${'1234567890'.split('').map(k=>`<div data-mo="${k}"><b>${k}</b><div><div>${NUMSAY[k]}</div><small>${MORSE[k].replace(/\./g,'•').replace(/-/g,'—')}</small></div></div>`).join('')}</div>
+ <div class="card" style="margin-top:10px"><div class="t">Remember</div><div class="m">Decimal point: “DAY-SEE-MAL”. Say numbers digit by digit: 12.5 is “WUN TOO DAY-SEE-MAL FIFE”. SOS by light: ••• ——— ••• sent as one signal, no gaps between letters.</div></div>`;
+ const show=t=>{$('moC').textContent=[...t.toUpperCase()].map(c=>MORSE[c]?MORSE[c].replace(/\./g,'•').replace(/-/g,'—'):c===' '?' / ':'').join('  ')};
+ $('moI').oninput=e=>show(e.target.value);show('SOS');
+ $('moP').onclick=()=>{const t=$('moI').value;show(t);mPlay(t,$('moL'),+$('moS').value)};
+ v.querySelectorAll('[data-mo]').forEach(d=>d.onclick=()=>{$('moI').value=d.dataset.mo;show(d.dataset.mo);mPlay(d.dataset.mo,$('moL'),+$('moS').value);scrollTo({top:0,behavior:'smooth'})})};
+
+// ===== Country flags & codes (flags.js, loaded once, kept offline) =====
+let FL=null,flP=null;const flURL={};
+const loadFlags=()=>{if(window.NG_FLAGS){FL=window.NG_FLAGS;return Promise.resolve(FL)}if(flP)return flP;flP=new Promise((ok,no)=>{const s=document.createElement('script');s.src='flags.js';s.onload=()=>{FL=window.NG_FLAGS;FL?ok(FL):no()};s.onerror=()=>{flP=null;no()};document.head.append(s)});return flP};
+const fURL=c=>{c=c.toLowerCase();if(flURL[c])return flURL[c];const s=FL?.svg[c];if(!s)return'';return flURL[c]=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}))};
+const cBy=c=>FL?.meta.find(m=>m.c===String(c).toUpperCase());
+const OPEN_REG=['PA','LR','MH','HK','SG','MT','BS','CY','GR','CN','PT','IM','BM','AG','KN','VC','KM','TG','SL'];
+const ENSIGN={GB:'Merchant ships fly the Red Ensign (red flag with the Union Flag in the canton), not the Union Flag.',AU:'Merchant ships may fly the Australian Red Ensign.',NZ:'Merchant ships may fly the New Zealand Red Ensign.',IN:'The civil ensign is red with the national flag in the canton.',IT:'The merchant ensign carries the shield of the four old maritime republics on the white band.',ES:'The civil ensign is the national flag without the coat of arms.'};
+const flagWave=(c,big)=>{const u=fURL(c),id=nid(),N=big?24:8;let b='';for(let i=0;i<N;i++){const x=i*640/N;b+=`<clipPath id="${id}${i}"><rect x="${x-1}" y="-60" width="${640/N+2}" height="600"/></clipPath><g clip-path="url(#${id}${i})"><g class="wv-s" style="--a:${(big?14:10)*(i/(N-1))};animation-delay:${(-i*.09).toFixed(2)}s"><image href="${u}" width="640" height="480" preserveAspectRatio="none"/></g></g>`}
+ return`<svg class="fl-svg" viewBox="-10 -30 660 540" role="img" aria-label="Flag of ${esc(cBy(c)?.n||c)}">${b}<defs><linearGradient id="${id}g" x1="0" x2="1" spreadMethod="reflect"><stop offset="0" stop-color="#000" stop-opacity=".16"/><stop offset=".5" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity=".16"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="1 0" dur="1.5s" repeatCount="indefinite"/></linearGradient></defs><rect width="640" height="480" fill="url(#${id}g)" style="mix-blend-mode:multiply"/></svg>`};
+const midInfo=raw=>{const d=String(raw).replace(/\D/g,'');if(d.length!==9)return null;let mid,kind;
+ if(d.startsWith('00')){mid=d.slice(2,5);kind='Coast station'}else if(d.startsWith('0')){mid=d.slice(1,4);kind='Group of ships'}else if(d.startsWith('111')){mid=d.slice(3,6);kind='SAR aircraft'}else if(d.startsWith('99')){mid=d.slice(2,5);kind='Aid to navigation (AIS AtoN)'}else if(d.startsWith('98')){mid=d.slice(2,5);kind='Craft with a parent ship (e.g. a lifeboat or tender)'}else if(d.startsWith('970')){return{kind:'AIS-SART (search and rescue transmitter)',mid:'',c:null}}else if(d.startsWith('972')){return{kind:'MOB device (man overboard beacon)',mid:'',c:null}}else if(d.startsWith('974')){return{kind:'EPIRB-AIS',mid:'',c:null}}else if(d.startsWith('8')){mid=d.slice(1,4);kind='Handheld VHF with DSC and GNSS'}else{mid=d.slice(0,3);kind='Ship station'}
+ const c=FL?.meta.find(m=>m.mid.some(x=>x.split(' ')[0]===mid));return{kind,mid,c}};
+let ctQ='',ctR='All';
+V.ctry=()=>{hd('Country flags & codes','ISO codes, MMSI MID, phone codes · works offline');const v=$('view');v.innerHTML='<div class="card"><div class="m">Loading flags…</div></div>';
+ loadFlags().then(()=>{if(location.hash!=='#ctry')return;const regs=['All','Flag states','Asia','Europe','Africa','North America','South America','Oceania'];
+  v.innerHTML=`<div class="card"><div class="t">MMSI lookup</div><div class="m">Type a 9-digit MMSI from AIS or DSC to see the flag and station type.</div><input id="mmI" inputmode="numeric" maxlength="11" placeholder="e.g. 548123456" style="margin-top:8px;font:700 20px ui-monospace,monospace;letter-spacing:2px"><div id="mmO"></div></div>
+  <input id="ctS" placeholder="Search: name, PH, PHL, 548, +63, Manila" value="${esc(ctQ)}" style="margin-bottom:8px" type="search">
+  <div class="chips" style="margin-bottom:10px">${regs.map(x=>`<button data-rg="${x}" aria-pressed="${x===ctR}">${x}</button>`).join('')}</div><div class="ct-grid" id="ctG"></div>
+  <p class="m" style="margin-top:12px">Flags: flag-icons (MIT). MID numbers from the ITU list of Maritime Identification Digits. Check official sources for legal use.</p>`;
+  const list=()=>{const q=ctQ.trim().toLowerCase().replace(/^\+/,'');const L=FL.meta.filter(m=>(ctR==='All'||(ctR==='Flag states'?OPEN_REG.includes(m.c):m.r===ctR))&&(!q||m.n.toLowerCase().includes(q)||m.c.toLowerCase()===q||m.a3.toLowerCase()===q||m.cap.toLowerCase().includes(q)||m.mid.some(x=>x.startsWith(q))||m.ph.some(x=>String(x)===q)));
+   if(ctR==='Flag states')L.sort((a,b)=>OPEN_REG.indexOf(a.c)-OPEN_REG.indexOf(b.c));
+   $('ctG').innerHTML=L.length?L.map(m=>`<a class="ct-c" href="#ctry-${m.c}"><img loading="lazy" src="${fURL(m.c)}" alt=""><b>${esc(m.n)}${OPEN_REG.slice(0,6).includes(m.c)?'<span class="ct-tag">Top flag</span>':''}</b><small>${m.c} · ${m.a3}${m.mid.length?' · MID '+m.mid[0].split(' ')[0]:''}</small></a>`).join(''):'<p class="m">No match</p>'};
+  $('ctS').oninput=e=>{ctQ=e.target.value;list()};
+  v.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{ctR=b.dataset.rg;v.querySelectorAll('[data-rg]').forEach(x=>x.setAttribute('aria-pressed',x===b));list()});
+  $('mmI').oninput=e=>{const o=midInfo(e.target.value);const d=e.target.value.replace(/\D/g,'');$('mmO').innerHTML=!o?(d.length?`<p class="m">${d.length}/9 digits</p>`:''):`<div class="mm-out">${o.c?`<img src="${fURL(o.c.c)}" alt="">`:''}<div><div class="t">${o.c?esc(o.c.n):o.mid?'MID '+o.mid+' not found':'Special device'}</div><div class="m">${esc(o.kind)}${o.mid?' · MID '+o.mid:''}</div>${o.c?`<a href="#ctry-${o.c.c}" class="m" style="color:var(--sea);font-weight:600">Country page ›</a>`:''}</div></div>`};
+  list()}).catch(()=>{v.innerHTML=`<div class="card"><div class="t">Country flags need flags.js</div><div class="m">Country flags come from the file flags.js next to the app. Upload it to your GitHub repository with index.html, then open the installed app once with internet. After that it works offline. (The claude.ai preview can’t load it.)</div></div>`})};
+V.ctryp4=c=>{hd('Country','');const v=$('view');loadFlags().then(()=>{const m=cBy(c);if(!m){location.hash='#ctry';return}
+ hd(m.n,`${m.c} · ${m.a3}${m.r?' · '+m.r:''}`);const i=FL.meta.indexOf(m),pv=FL.meta[(i+FL.meta.length-1)%FL.meta.length],nx=FL.meta[(i+1)%FL.meta.length];
+ v.innerHTML=`<div class="sg-big"><div class="ct-big">${flagWave(m.c,true)}</div></div>
+ <div class="card" style="margin-top:10px"><table class="ct-tbl"><tr><td>Country</td><td><b>${esc(m.n)}</b></td></tr><tr><td>ISO 2-letter</td><td><b>${m.c}</b> <span class="m" style="display:inline">· in AIS, LOCODEs, documents</span></td></tr><tr><td>ISO 3-letter</td><td><b>${m.a3||'–'}</b> <span class="m" style="display:inline">· passports, seaman’s books</span></td></tr>
+ <tr><td>MMSI MID</td><td><b>${m.mid.length?m.mid.map(esc).join(', '):'–'}</b>${m.mid.length?'<div class="m">First 3 digits of a ship’s MMSI</div>':''}</td></tr><tr><td>Phone code</td><td><b>${m.ph.length?m.ph.map(x=>'+'+x).join(', '):'–'}</b></td></tr><tr><td>Capital</td><td>${esc(m.cap||'–')}</td></tr><tr><td>Currency</td><td>${esc(m.cur.join(', ')||'–')}</td></tr>
+ ${ENSIGN[m.c]?`<tr><td>At sea</td><td>${esc(ENSIGN[m.c])}</td></tr>`:''}${OPEN_REG.includes(m.c)?`<tr><td>Ship register</td><td>One of the large ship registers (flag states) you see on many vessels.</td></tr>`:''}</table></div>
+ <div class="card"><div class="t">Courtesy flag</div><div class="m">Entering ${esc(m.n)} waters, merchant ships usually fly this flag at the starboard yardarm. Add it to a port call to see the hoist and checklist.</div><div class="acts"><a class="btn" href="#papers" style="text-decoration:none">Port calls</a><a class="btn alt" href="#fquiz" style="text-decoration:none">Flag quiz</a></div></div>
+ <div class="sg-nav"><a class="btn alt" href="#ctry-${pv.c}" style="text-decoration:none">‹ ${esc(pv.n)}</a><a class="btn alt" href="#ctry-${nx.c}" style="text-decoration:none">${esc(nx.n)} ›</a></div>`}).catch(()=>{location.hash='#ctry'})};
+
+// ===== Courtesy flag on port calls =====
+const cyShip=(c,on)=>`<svg class="cy-svg" viewBox="0 0 360 170" role="img" aria-label="Courtesy flag at the starboard yardarm"><defs><linearGradient id="cyS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fc1f5"/><stop offset="1" stop-color="#e3f2ff"/></linearGradient></defs><rect width="360" height="170" fill="url(#cyS)"/>
+ <path d="M0 140 Q90 132 180 140 T360 140 V170 H0Z" fill="#1f6fb5"><animate attributeName="d" dur="5s" repeatCount="indefinite" values="M0 140 Q90 132 180 140 T360 140 V170 H0Z;M0 140 Q90 148 180 140 T360 140 V170 H0Z;M0 140 Q90 132 180 140 T360 140 V170 H0Z"/></path>
+ <path d="M70 112 H300 L290 140 H85Z" fill="#7a2a20"/><rect x="230" y="80" width="56" height="32" fill="#f3f5f7"/><rect x="236" y="86" width="44" height="5" fill="#2b3640"/>
+ <rect x="256" y="20" width="4" height="60" fill="#cfd6dd"/><rect x="226" y="36" width="64" height="3" fill="#cfd6dd"/><text x="300" y="34" font-size="9" fill="#0b2a46" font-family="Barlow,sans-serif">stbd</text>
+ <path d="M283 39 V70" stroke="#55606a" stroke-width="1"/>
+ ${on?`<g class="cy-up"><g transform="translate(283 40)"><svg width="34" height="28" viewBox="-10 -30 660 540" overflow="visible">${flagWave(c).replace(/^<svg[^>]*>/,'').replace(/<\/svg>$/,'')}</svg></g></g>`:''}</svg>`;
+const _vpc=V.pcall;V.pcall=id=>{_vpc(id);const c=S.pcalls.find(v=>v.id===id);if(!c)return;const v=$('view'),box=document.createElement('div');box.className='card cy-card';v.prepend(box);
+ const draw=()=>{const m=c.cc?cBy(c.cc):null,ck=c.cyk||{};const ITEMS=[['f','Courtesy flag of '+(m?m.n:'the port country')+' hoisted at the starboard yardarm on entering territorial waters'],['q','Q flag if the port asks for it before free pratique (check with the agent)'],['h','National ensign at the stern, house flag as the company requires'],['p','“H” when the pilot is on board; “G” if you need a pilot'],['l','Lower the courtesy flag when leaving territorial waters']];
+  box.innerHTML=`<div class="row" style="justify-content:space-between;flex-wrap:wrap"><div class="t">🏳 Courtesy flag</div><select id="cyC" style="width:auto;flex:1 1 200px;max-width:280px"><option value="">Choose the port country…</option>${FL.meta.map(x=>`<option value="${x.c}"${x.c===c.cc?' selected':''}>${esc(x.n)}</option>`).join('')}</select></div>
+  ${m?cyShip(m.c,true):'<p class="m">Choose the country to see its flag hoisted and the flag checklist.</p>'}
+  ${m?ITEMS.map(([k,t])=>`<label class="ck-l"><input type="checkbox" data-cy="${k}"${ck[k]?' checked':''}><span>${esc(t)}</span></label>`).join(''):''}`;
+  box.querySelector('#cyC').onchange=e=>{c.cc=e.target.value;save();draw()};
+  box.querySelectorAll('[data-cy]').forEach(x=>x.onchange=()=>{c.cyk=Object.assign({},c.cyk,{[x.dataset.cy]:x.checked});save()})};
+ loadFlags().then(draw).catch(()=>{box.innerHTML='<div class="t">🏳 Courtesy flag</div><div class="m">Upload flags.js with the app to use country flags here.</div>'})};
+
+// ===== Flag quiz =====
+let QZ=LS('ng-fq',{best:0}),qzS={n:0,ok:0,st:0,mode:'sig'};
+V.fquiz=()=>{hd('Flag quiz',`Best streak ${QZ.best||0}`);const v=$('view');const modes=[['sig','Flag → letter'],['mean','Meaning → flag'],['morse','Morse → letter'],['ctry','Country flags']];
+ const next=()=>{if(location.hash!=='#fquiz'||!v.querySelector('#qzB'))return;const md=qzS.mode;const pick=(arr,n)=>{const a=arr.slice().sort(()=>Math.random()-.5);return a.slice(0,n)};let q,opts,ans,show;
+  if(md==='ctry'){if(!FL){v.querySelector('#qzB').innerHTML='<p class="m">Loading flags…</p>';loadFlags().then(next).catch(()=>{v.querySelector('#qzB').innerHTML='<p class="m">Country flags need flags.js uploaded with the app.</p>'});return}
+   const pool=FL.meta.filter(m=>m.mid.length);const o=pick(pool,4);ans=o[0].c;opts=o.sort(()=>Math.random()-.5).map(m=>[m.c,esc(m.n)]);show=`<img src="${fURL(ans)}" alt="Which country?"><p class="t">Which country?</p>`}
+  else{const L=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'].filter(k=>md!=='mean'||k!=='R');const o=pick(L,4);ans=o[0];o.sort(()=>Math.random()-.5);
+   if(md==='sig'){show=`${flagSvg(ans,{wave:1})}<p class="t">Which letter is this?</p>`;opts=o.map(k=>[k,`${k} · ${PHON[k]}`])}
+   if(md==='mean'){show=`<p class="sg-mean">“${esc(MEAN[ans][0])}”</p><p class="t">Which flag?</p>`;opts=o.map(k=>[k,flagSvg(k)])}
+   if(md==='morse'){show=`<div class="mo-row" style="justify-content:center"><div class="mo-lamp" id="qzL"></div><div class="mo-code">${MORSE[ans].replace(/\./g,'•').replace(/-/g,'—')}</div></div><p><button class="btn alt" id="qzP">▶ Play again</button></p><p class="t">Which letter?</p>`;opts=o.map(k=>[k,`${k} · ${PHON[k]}`])}}
+  v.querySelector('#qzB').innerHTML=`<div class="qz-q">${show}</div><div class="qz-opts">${opts.map(([k,h])=>`<button data-qa="${k}">${h}</button>`).join('')}</div>`;
+  if(md==='morse'){setTimeout(()=>mPlay(ans,$('qzL')),300);$('qzP').onclick=()=>mPlay(ans,$('qzL'))}
+  v.querySelectorAll('[data-qa]').forEach(b=>b.onclick=()=>{if(v.querySelector('.qz-opts.done'))return;v.querySelector('.qz-opts').classList.add('done');const ok=b.dataset.qa===ans;qzS.n++;if(ok){qzS.ok++;qzS.st++;if(qzS.st>(QZ.best||0)){QZ.best=qzS.st;LSset('ng-fq',QZ)}try{navigator.vibrate?.(20)}catch(_){}}else{qzS.st=0;try{navigator.vibrate?.([40,40,40])}catch(_){}}
+   b.classList.add(ok?'ok':'no');v.querySelectorAll('[data-qa]').forEach(x=>{if(x.dataset.qa===ans)x.classList.add('ok')});sc();setTimeout(next,ok?900:1800)})};
+ const sc=()=>{v.querySelector('#qzS').innerHTML=`<span>Score ${qzS.ok}/${qzS.n}</span><span>🔥 Streak ${qzS.st}</span><span>🏆 Best ${QZ.best||0}</span>`};
+ v.innerHTML=`<div class="chips" style="margin-bottom:10px">${modes.map(([k,l])=>`<button data-qm="${k}" aria-pressed="${k===qzS.mode}">${l}</button>`).join('')}</div><div class="card"><div class="qz-sc" id="qzS"></div><div id="qzB" style="margin-top:10px"></div></div>`;
+ v.querySelectorAll('[data-qm]').forEach(b=>b.onclick=()=>{qzS={n:0,ok:0,st:0,mode:b.dataset.qm};v.querySelectorAll('[data-qm]').forEach(x=>x.setAttribute('aria-pressed',x===b));sc();next()});sc();next()};
+
+// ===== Emergency Mode =====
+const EM={
+mob:{e:'🛟',t:'Man overboard',s:'Turns, lifebuoy, MOB button',sig:'Flag O · alarm as per muster list',acts:['Shout “Man overboard, starboard/port side!” and keep pointing at the person','Throw the lifebuoy with light and smoke on that side','Press MOB on GPS / ECDIS and note the time and position','Raise the alarm as your muster list says; call the Master','Start the recovery turn (see below); engine on standby','Post lookouts with binoculars; at night use the searchlight','Hoist flag O; Mayday relay or PAN-PAN to ships nearby and the RCC as the Master decides','Prepare the rescue boat and its crew; first aid and hypothermia care ready']},
+fire:{e:'🔥',t:'Fire',s:'Alarm, contain, report',sig:'General / fire alarm',acts:['Raise the fire alarm and announce the location','Call the Master; note time and position','Muster; check everyone is accounted for','Stop ventilation and close fire doors and dampers to the area','Fire party attacks with the right extinguishing agent; boundary cooling around it','Isolate electrics and fuel to the area if safe','Prepare fixed system (CO₂/foam) only on the Master’s order, after a head count','Keep GMDSS ready; urgency or distress message as the Master decides']},
+col:{e:'💥',t:'Collision',s:'Stop, assess, exchange',sig:'Alarm · VDR save',acts:['Sound the general alarm; call the Master','Manoeuvre to reduce damage; engines as ordered','Close watertight doors; muster','Save VDR data (press the VDR save / backup button)','Sound all tanks and spaces; check for flooding and pollution','Check the other vessel: assistance needed? Exchange ship name, port of registry and ports','Position on GMDSS; distress or urgency message as the Master decides','Log times, positions, courses, speeds and actions']},
+gr:{e:'🪨',t:'Grounding',s:'Stop, sound, report',sig:'Aground: anchor lights + 2 all-round red · 3 balls',acts:['Stop the engine; call the Master; sound the general alarm','Close watertight doors','Show aground lights or shapes; sound signals in fog','Save VDR data','Sound all tanks, bilges and around the hull with the hand lead','Check for leaks, pollution and the tide (rising or falling)','Fix and record the position; note the heading','Report to company / coast state as the Master decides']},
+fld:{e:'🌊',t:'Flooding',s:'Find it, stop it, pump it',sig:'Alarm',acts:['Raise the alarm; call the Master','Find the source; close watertight doors and valves','Start bilge / ballast pumps as ordered','Sound tanks regularly and log the readings','Watch stability: list and trim','Prepare damage control gear','Urgency or distress message as the Master decides']},
+st:{e:'🛞',t:'Steering failure',s:'NUC lights, emergency steering',sig:'NUC: 2 all-round red · 2 balls · D flag',acts:['Call the Master; engine on standby','Change to the other steering pump / system; try follow-up and non-follow-up','Engine room: emergency steering from the steering gear room','Show NUC lights or shapes; warn traffic on VHF','Reduce speed or stop as needed; prepare anchors if in shallow water','Log the time and position']},
+bo:{e:'⚡',t:'Blackout',s:'NUC, emergency power',sig:'NUC lights · warn traffic',acts:['Call the Master and engine room','Check the emergency generator has started; emergency lighting on','Show NUC lights; warn traffic on VHF','Prepare anchors if near shallow water or the coast','Check steering and gyro after power returns; reset alarms','Log the times']},
+ab:{e:'🚣',t:'Abandon ship',s:'Only on the Master’s order',sig:'7 short + 1 long on alarm and whistle',acts:['Abandon only on the Master’s order','Distress alert (DSC) and Mayday sent; position updated','Everyone to muster with lifejackets and immersion suits','Take EPIRB, SART and survival-craft VHF','Launch survival craft as per the muster list','Stay together; activate SART; keep the VHF watch']}};
+let EMS=LS('ng-sos',{live:null,hist:[]});const emSave=()=>LSset('ng-sos',EMS);
+const pad=n=>String(n).padStart(2,'0'),hms=d=>`${pad(d.getHours())}${pad(d.getMinutes())}:${pad(d.getSeconds())}`,utc=d=>`${pad(d.getUTCHours())}${pad(d.getUTCMinutes())} UTC`;
+let emT=null;
+V.sos=()=>{hd('Emergency Mode','One tap starts a timer and log');const v=$('view'),L=EMS.live;
+ v.innerHTML=`<div class="card em-hero"><div class="t" style="font-size:20px">In an emergency, follow your muster list, the Master and your company emergency procedures.</div><div class="m">These cards help you not forget the first steps and log the times.</div></div>
+ ${L?`<a class="card link" href="#sos-${L.k}" style="border:2px solid #ff3b30"><div class="t">● LIVE: ${esc(EM[L.k].t)}</div><div class="m">Started ${hms(new Date(L.t0))} · tap to continue</div></a>`:''}
+ <div class="em-grid">${Object.entries(EM).map(([k,e])=>`<a class="em-c${L?.k===k?' live':''}" href="#sos-${k}"><span class="e">${e.e}</span><b>${e.t}</b><small>${e.s}</small></a>`).join('')}</div>
+ <div class="acts"><a class="btn" href="#gmdss" style="text-decoration:none">📻 Distress message</a><a class="btn alt" href="#sig-O" style="text-decoration:none">Flag O</a></div>
+ ${EMS.hist.length?`<div class="sec"><h2>Past logs</h2><small>on this device</small></div>${EMS.hist.slice().reverse().slice(0,10).map((h,i)=>`<details class="card"><summary><b>${esc(EM[h.k]?.t||h.k)}</b> · ${new Date(h.t0).toLocaleString()}</summary><div class="em-log">${esc(h.txt)}</div></details>`).join('')}`:''}`};
+const emText=L=>{const e=EM[L.k];return[`${e.t.toUpperCase()} · ${new Date(L.t0).toDateString()}`,`Started ${hms(new Date(L.t0))} ship’s time (${utc(new Date(L.t0))})`,L.pos?'Position: '+L.pos:'',...L.log.map(x=>`${hms(new Date(x.t))}  ${x.m}`),L.t1?`Ended ${hms(new Date(L.t1))}`:''].filter(Boolean).join('\n')};
+V.sosp4=k=>{const e=EM[k];if(!e){location.hash='#sos';return}hd(`${e.e} ${e.t}`,e.sig);const v=$('view');clearInterval(emT);
+ const live=()=>EMS.live&&EMS.live.k===k?EMS.live:null;
+ const draw=()=>{const L=live();v.innerHTML=`<div class="em-note">Follow your muster list, the Master’s orders and your company procedures. This list is a memory aid.</div>
+  ${L?`<div class="card"><div class="em-tim" id="emC">00:00</div><div class="m" style="text-align:center">since ${hms(new Date(L.t0))} · ${utc(new Date(L.t0))}</div></div>`:`<button class="btn em-go" id="emGo">START · log time now</button>`}
+  ${k==='mob'?`<div class="card"><div class="t">Recovery turns</div><div class="chips" style="margin:8px 0">${[['w','Williamson'],['a','Anderson'],['s','Scharnow']].map(([x,l])=>`<button data-tn="${x}" aria-pressed="${x===tnK}">${l}</button>`).join('')}</div><div id="tnB"></div></div>`:''}
+  <div class="sec"><h2>First actions</h2><small>tap to tick & log</small></div>
+  <ol class="em-st">${e.acts.map((a,i)=>{const d=L?.done?.[i];return`<li data-ea="${i}" class="${d?'done':''}"><span>${esc(a)}</span>${d?`<time>${hms(new Date(d))}</time>`:''}</li>`}).join('')}</ol>
+  ${L?`<div class="card" style="margin-top:10px"><label for="emN">Position / notes</label><div class="row"><input id="emN" placeholder="e.g. 14°35.2′N 120°58.1′E · person seen to stbd"><button class="btn" id="emA">Log</button></div>
+  <div class="em-log" id="emLg" style="margin-top:10px">${esc(emText(L))}</div><div class="acts"><button class="btn alt" id="emCp">Copy log</button><button class="btn warn" id="emEnd">End & save</button></div></div>`:''}`;
+  if(L){const tick=()=>{const c=$('emC');if(!c){clearInterval(emT);return}const s=Math.floor((Date.now()-L.t0)/1e3);c.textContent=`${s>=3600?Math.floor(s/3600)+':':''}${pad(Math.floor(s/60)%60)}:${pad(s%60)}`};tick();emT=setInterval(tick,1000)}
+  const go=$('emGo');if(go)go.onclick=()=>{if(EMS.live&&EMS.live.k!==k){toast('Another emergency log is running');location.hash='#sos-'+EMS.live.k;return}EMS.live={k,t0:Date.now(),log:[{t:Date.now(),m:'Started: '+e.t}],done:{}};emSave();try{navigator.vibrate?.(60)}catch(_){}draw()};
+  v.querySelectorAll('[data-ea]').forEach(li=>li.onclick=()=>{let L=live();if(!L){EMS.live=L={k,t0:Date.now(),log:[{t:Date.now(),m:'Started: '+e.t}],done:{}}}const i=+li.dataset.ea;if(L.done[i]){delete L.done[i]}else{L.done[i]=Date.now();L.log.push({t:Date.now(),m:e.acts[i]})}emSave();draw()});
+  const a=$('emA');if(a)a.onclick=()=>{const n=$('emN').value.trim();if(!n)return;const L=live();L.log.push({t:Date.now(),m:n});if(!L.pos&&/\d+°|\d+\s*[NS]\b/.test(n))L.pos=n;emSave();draw()};
+  const cp=$('emCp');if(cp)cp.onclick=()=>{navigator.clipboard?.writeText(emText(live())).then(()=>toast('Log copied'),()=>toast('Copy not allowed here'))};
+  const en=$('emEnd');if(en)en.onclick=async()=>{if(!(await ask('End this emergency log and save it?','End & save')))return;const L=live();L.t1=Date.now();L.log.push({t:L.t1,m:'Ended'});EMS.hist.push({k,t0:L.t0,txt:emText(L)});EMS.hist=EMS.hist.slice(-30);EMS.live=null;emSave();clearInterval(emT);location.hash='#sos'};
+  v.querySelectorAll('[data-tn]').forEach(b=>b.onclick=()=>{tnK=b.dataset.tn;v.querySelectorAll('[data-tn]').forEach(x=>x.setAttribute('aria-pressed',x===b));turn()});if(k==='mob')turn()};
+ draw()};
+// MOB recovery turns (simulated track, starboard side)
+let tnK='w';const TN={w:{n:'Williamson turn',use:'Best when the person was not seen falling (delayed action) and at night or in poor visibility. Brings you back onto your own track, but it is slow.',how:'Rudder hard over to the side of the person. After 60° off the original course, rudder hard over to the other side. When 20° short of the reciprocal course, midships and steady on the reciprocal.'},
+ a:{n:'Anderson (single) turn',use:'Fastest for an immediate action when you saw the person fall and the ship turns well. Hard to use for a ship with a large turning circle.',how:'Rudder hard over to the side of the person. After about 250° off the original course, midships and stop the engine when the person is about 4 cables ahead; approach slowly.'},
+ s:{n:'Scharnow turn',use:'For a delayed action when the person has been missing a while: brings the ship back onto the track it already ran. Not for an immediate action.',how:'Rudder hard over. After 240° off the original course, rudder hard over the other way. When 20° short of the reciprocal, midships and steady on the reciprocal.'}};
+function tnPath(k){const R=40,st=1,rad=a=>a*Math.PI/180;let x=0,y=0,h=0;const pts=[],marks=[];let mob=[0,0];
+ const go=d=>{for(let s=0;s<d;s+=2){x+=Math.sin(rad(h))*2;y+=Math.cos(rad(h))*2;pts.push([x,y])}};
+ const arc=(dir,until,mk)=>{const da=dir*st*180/Math.PI*2/R;let n=0;while(!until()&&n++<2000){h+=da;x+=Math.sin(rad(h))*2;y+=Math.cos(rad(h))*2;pts.push([x,y]);if(mk&&!mk.done&&mk.at()){marks.push([x,y,mk.t]);mk.done=1}}};
+ if(k==='s'){mob=[0,0];x=0;y=-60;pts.push([x,y]);go(60+3.2*R);marks.push([x,y,'Turn starts']);arc(1,()=>h>=270,{at:()=>h>=240,t:'240°: rudder over'});arc(-1,()=>h<=180,{at:()=>h<=200,t:'20° short: midships'});go(6*R)}
+ else{x=0;y=-60;pts.push([x,y]);go(60);
+  if(k==='w'){arc(1,()=>h>=90,{at:()=>h>=60,t:'60°: rudder over'});arc(-1,()=>h<=-180,{at:()=>h<=-160,t:'20° short: midships'});go(3*R)}
+  else{arc(1,()=>{if(h<250)return false;const b=Math.atan2(-x,-y)*180/Math.PI;return Math.abs(((b-h)%360+540)%360-180)<2},{at:()=>h>=250,t:'250°: midships'});const i250=pts.findIndex(q=>q[0]===marks[0][0]&&q[1]===marks[0][1]),k1=pts.findIndex((q,i)=>i>i250&&Math.hypot(q[0],q[1])<R*.75);if(k1>0)marks.push([pts[k1][0],pts[k1][1],'Stop engine · approach slowly']);while(pts.length>2&&Math.hypot(pts[pts.length-1][0],pts[pts.length-1][1])<R*.45)pts.pop()}}
+ return{pts,mob,marks}}
+function turn(){const b=$('tnB');if(!b)return;const T=TN[tnK],{pts:P,mob,marks}=tnPath(tnK);let mnx=Infinity,mxx=-Infinity,mny=Infinity,mxy=-Infinity;[...P,mob].forEach(([x,y])=>{mnx=Math.min(mnx,x);mxx=Math.max(mxx,x);mny=Math.min(mny,y);mxy=Math.max(mxy,y)});
+ mnx-=30;mxx+=30;const W=360,H=330,sc=Math.min((W-30)/(mxx-mnx||1),(H-60)/(mxy-mny||1)),ox=(W-(mxx-mnx)*sc)/2,X=x=>ox+(x-mnx)*sc,Y=y=>H-20-(y-mny)*sc;
+ const d='M'+P.map(([x,y])=>X(x).toFixed(1)+' '+Y(y).toFixed(1)).join(' L');let len=0;for(let i=1;i<P.length;i++)len+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])*sc;const dur=Math.min(9,Math.max(5,len/110));
+ b.innerHTML=`<svg class="tn-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.n} track"><path d="M${X(0)} ${Y(mny)}V${Y(mxy)}" stroke="rgba(255,255,255,.2)" stroke-dasharray="4 5"/>
+ <circle cx="${X(mob[0])}" cy="${Y(mob[1])}" r="7" fill="#ff5a1f"><animate attributeName="r" values="6;10;6" dur="1.2s" repeatCount="indefinite"/></circle><text x="${X(mob[0])+10}" y="${Y(mob[1])+4}" fill="#ffb28a" font-size="12" font-family="Barlow,sans-serif" font-weight="700">MOB</text>
+ <path id="tnP${tnK}" d="${d}" fill="none" stroke="#5aa8ec" stroke-width="2.5" stroke-dasharray="${len.toFixed(0)}" stroke-dashoffset="${len.toFixed(0)}"><animate attributeName="stroke-dashoffset" from="${len.toFixed(0)}" to="0" dur="${dur}s" fill="freeze"/></path>
+ ${marks.map(([x,y,t])=>{const lx=X(x),ly=Y(y),right=(x>=0||lx<120)&&lx<W-120;return`<g opacity="0"><animate attributeName="opacity" to="1" begin="${(dur*.15).toFixed(1)}s" dur=".4s" fill="freeze"/><circle cx="${lx}" cy="${ly}" r="4" fill="#ffd166"/><text x="${right?lx+8:lx-8}" y="${ly+4}" text-anchor="${right?'start':'end'}" fill="#ffd166" font-size="11.5" font-family="Barlow,sans-serif">${esc(t)}</text></g>`}).join('')}
+ <g><path d="M10 0 L-6 6 L-3 0 L-6 -6Z" fill="#fff"/><animateMotion dur="${dur}s" fill="freeze" rotate="auto"><mpath href="#tnP${tnK}"/></animateMotion></g>
+ <text x="10" y="18" fill="#cfe2f5" font-size="12.5" font-family="Barlow,sans-serif">Person fell from the starboard side · dashed line = original track</text></svg>
+ <p style="margin:8px 0 4px"><b>${T.n}.</b> ${esc(T.how)}</p><div class="m">${esc(T.use)}</div><div class="m" style="margin-top:4px">Drawing: the ship keeps swinging a little after the rudder is reversed, as real ships do. Your ship’s manoeuvring data and the Master decide.</div><button class="btn alt" id="tnR" style="margin-top:8px">↻ Replay</button>`;$('tnR').onclick=turn}
+
+// ===== GMDSS Corner =====
+const GT=[['d1','Daily','DSC controller internal test (no transmission)','d',1],['d2','Daily','Battery voltage and charger check (reserve source of energy)','d',1],['d3','Daily','Printer / NAVTEX paper and messages check','d',1],
+ ['w1','Weekly','DSC test call with a coast station (MF/HF), as your GMDSS log book says','w',7],['w2','Weekly','Reserve source of energy test (on batteries)','w',7],
+ ['m1','Monthly','EPIRB self-test, float-free release and HRU expiry','m',30],['m2','Monthly','SART self-test, battery expiry','m',30],['m3','Monthly','Survival craft VHF: test, sealed battery expiry','m',30],['m4','Monthly','Antennas, insulators and battery terminals check','m',30]];
+let GM=LS('ng-gm',{t:{},ship:{}});const gmSave=()=>LSset('ng-gm',GM);let gmTab='tests';
+const NATURE=['FIRE / EXPLOSION','FLOODING','COLLISION','GROUNDING','LISTING / IN DANGER OF CAPSIZING','SINKING','DISABLED AND ADRIFT','ABANDONING SHIP','PIRACY / ARMED ROBBERY ATTACK','MAN OVERBOARD','UNDESIGNATED DISTRESS'];
+const spell=s=>[...String(s).toUpperCase()].map(c=>PHON[c]?PHON[c].toUpperCase():NUMSAY[c]||(c===' '?'·':c)).join(' ');
+V.gmdss=()=>{hd('GMDSS Corner','Radio tests, distress messages, phonetics');const v=$('view');
+ const tab=()=>{v.querySelectorAll('[data-gt]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.gt===gmTab));const B=$('gmB');
+  if(gmTab==='tests'){const t=today();B.innerHTML=`<div class="card">${GT.map(([id,f,txt,_,days])=>{const last=GM.t[id],age=last?Math.round((new Date(t)-new Date(last))/864e5):null,due=age===null||age>=days;return`<div class="gm-row"><div><div class="t">${esc(txt)}</div><div class="m">${f}${last?' · last '+last:' · not logged yet'}</div></div><button class="btn ${due?'buoy':'alt'}" data-gd="${id}" style="white-space:nowrap">${due?'Done':'✓ Done'}</button></div>`}).join('')}</div><p class="m">A typical schedule. Follow your GMDSS log book, company PMS and flag rules. Results stay on this device; still write them in the GMDSS log book.</p>`}
+  if(gmTab==='msg'){const s=GM.ship;B.innerHTML=`<div class="card"><div class="t">Your ship (saved on this device)</div><div class="grid2"><div><label>Ship name</label><input data-gs="n" value="${esc(s.n||'')}" autocapitalize="characters"></div><div><label>Call sign</label><input data-gs="cs" value="${esc(s.cs||'')}" autocapitalize="characters"></div><div><label>MMSI</label><input data-gs="mm" value="${esc(s.mm||'')}" inputmode="numeric"></div><div><label>Persons on board</label><input data-gs="pob" value="${esc(s.pob||'')}" inputmode="numeric"></div></div></div>
+   <div class="card"><div class="chips">${['MAYDAY','PAN PAN','SECURITE'].map(x=>`<button data-gk="${x}" aria-pressed="${(s.k||'MAYDAY')===x}">${x}</button>`).join('')}</div>
+   <div class="grid2"><div><label>Position</label><input data-gs="pos" value="${esc(s.pos||'')}" placeholder="14 35 N 120 58 E"></div><div><label>Time (UTC)</label><input data-gs="tm" value="${esc(s.tm||'')}" placeholder="0815 UTC"></div>
+   <div><label>Nature</label><select data-gs="nat">${NATURE.map(x=>`<option${s.nat===x?' selected':''}>${x}</option>`).join('')}</select></div><div><label>Assistance / other info</label><input data-gs="oi" value="${esc(s.oi||'')}" placeholder="REQUIRE IMMEDIATE ASSISTANCE"></div></div></div>
+   <div class="card" id="gmScW"><div class="row" style="justify-content:space-between;margin-bottom:8px"><div class="t">Read this on VHF Ch 16 / 2182 kHz</div><button class="btn alt" id="gmBig">Big text</button></div><div class="gm-scr" id="gmSc"></div><div class="acts"><button class="btn alt" id="gmCp">Copy</button></div></div>
+   <div class="card sg-when"><div class="t">Order of actions (distress)</div><div class="m" style="font-size:15px">1. Only on the Master’s order. 2. Press and hold the DSC DISTRESS button (choose the nature if there is time). 3. Wait about 15 seconds for an acknowledgement, then send the voice message on Ch 16 or 2182 kHz. 4. Keep listening. Wrong alert? Cancel at once by voice on the same frequency.</div></div>`;
+   const scr=()=>{const s=GM.ship,k=s.k||'MAYDAY',n=(s.n||'[SHIP NAME]').toUpperCase(),cs=(s.cs||'[CALL SIGN]').toUpperCase(),mm=s.mm||'[MMSI]',x3=w=>[w,w,w].join(' ');
+    let t;if(k==='MAYDAY')t=`<span class="k">MAYDAY MAYDAY MAYDAY</span>\nTHIS IS\n${x3(n)}\nCALL SIGN ${cs}\n(${spell(cs)})\nMMSI ${mm}\n<span class="k">MAYDAY</span> ${n} ${cs} MMSI ${mm}\nMY POSITION ${(s.pos||'[POSITION]').toUpperCase()}${s.tm?' AT '+s.tm.toUpperCase():''}\n${s.nat||NATURE[0]}\n${(s.oi||'I REQUIRE IMMEDIATE ASSISTANCE').toUpperCase()}\n${s.pob||'[NUMBER]'} PERSONS ON BOARD\nOVER`;
+    else if(k==='PAN PAN')t=`<span class="k">PAN PAN, PAN PAN, PAN PAN</span>\nALL STATIONS, ALL STATIONS, ALL STATIONS\nTHIS IS\n${x3(n)}\nCALL SIGN ${cs} MMSI ${mm}\nMY POSITION ${(s.pos||'[POSITION]').toUpperCase()}${s.tm?' AT '+s.tm.toUpperCase():''}\n${(s.oi||'[NATURE OF URGENCY AND ASSISTANCE REQUIRED]').toUpperCase()}\nOVER`;
+    else t=`<span class="k">SECURITE, SECURITE, SECURITE</span>\nALL STATIONS, ALL STATIONS, ALL STATIONS\nTHIS IS\n${x3(n)}\nCALL SIGN ${cs} MMSI ${mm}\n${(s.oi||'[NAVIGATIONAL OR WEATHER WARNING]').toUpperCase()}\nIN POSITION ${(s.pos||'[POSITION]').toUpperCase()}\nOUT`;$('gmSc').innerHTML=t};
+   B.querySelectorAll('[data-gs]').forEach(i=>i.oninput=i.onchange=()=>{GM.ship[i.dataset.gs]=i.value;gmSave();scr()});
+   B.querySelectorAll('[data-gk]').forEach(b=>b.onclick=()=>{GM.ship.k=b.dataset.gk;gmSave();B.querySelectorAll('[data-gk]').forEach(x=>x.setAttribute('aria-pressed',x===b));scr()});
+   $('gmBig').onclick=()=>$('gmScW').classList.toggle('gm-big');$('gmCp').onclick=()=>navigator.clipboard?.writeText($('gmSc').innerText).then(()=>toast('Copied'),()=>toast('Copy not allowed here'));scr()}
+  if(gmTab==='ph'){B.innerHTML=`<div class="card"><div class="m">Spell names and call signs this way on VHF. Tap a letter in Morse & phonetic to hear it by lamp.</div><label>Spell anything</label><input id="gmSp" placeholder="e.g. DUAB7" autocapitalize="characters"><p class="ho-res" id="gmSpO" style="margin-top:8px"></p></div><a class="card link" href="#morse"><div class="t">Morse & phonetic alphabet ›</div><div class="m">All letters and numbers with Morse</div></a>`;$('gmSp').oninput=e=>$('gmSpO').textContent=spell(e.target.value)}};
+ v.innerHTML=`<div class="chips" style="margin-bottom:10px">${[['tests','✓ Tests'],['msg','🆘 Distress / urgency / safety'],['ph','🔤 Phonetics']].map(([k,l])=>`<button data-gt="${k}">${l}</button>`).join('')}</div><div id="gmB"></div>`;
+ v.querySelectorAll('[data-gt]').forEach(b=>b.onclick=()=>{gmTab=b.dataset.gt;tab()});
+ v.onclick=e=>{const g=e.target.closest('[data-gd]');if(g){GM.t[g.dataset.gd]=today();gmSave();toast('Logged for today');tab()}};tab()};
+
+// ===== Hooks into existing screens =====
+const _vt4=V.tools;V.tools=()=>{_vt4();$('view').insertAdjacentHTML('afterbegin',`<div class="fx-grid" style="margin-bottom:10px"><a class="card link fx-card" href="#flags" style="border-left:6px solid var(--buoy)"><div class="ic">${flagSvg('K',{wave:1,amp:1.6})}</div><div><div class="t">Flags & Signals</div><div class="m">Signal flags, hoists, dressing ship, country flags & codes, Morse, quiz</div></div></a><a class="card link fx-card" href="#gmdss"><div class="ic" style="font-size:36px;text-align:center">📻</div><div><div class="t">GMDSS Corner</div><div class="m">Radio tests, MAYDAY / PAN PAN / SECURITE builder, phonetics</div></div></a><a class="card link fx-card" href="#sos"><div class="ic" style="font-size:36px;text-align:center">🚨</div><div><div class="t">Emergency Mode</div><div class="m">MOB turns, fire, collision, grounding: timer and log</div></div></a></div>`)};
+const _vm5=V.more;V.more=()=>{_vm5();$('view').insertAdjacentHTML('afterbegin',`<a class="card link" href="#flags" style="border-left:6px solid var(--buoy)"><div class="t">🚩 Flags & Signals</div><div class="m">Signal flags, country flags & codes, Morse, quiz</div></a><a class="card link" href="#gmdss"><div class="t">📻 GMDSS Corner</div><div class="m">Tests, distress message builder, phonetics</div></a>`)};
+const _vtd4=V.today;V.today=()=>{_vtd4();const k=dayK(),L=EMS.live;
+ if(L)$('view').insertAdjacentHTML('afterbegin',`<a class="card link" href="#sos-${L.k}" style="border:2px solid #ff3b30"><div class="t">● Emergency log running: ${esc(EM[L.k].t)}</div><div class="m">Started ${hms(new Date(L.t0))} · tap to continue</div></a>`);
+ $('view').insertAdjacentHTML('beforeend',`<a class="card link sg-when" href="#sig-${k}" style="display:flex;gap:12px;align-items:center"><div style="width:72px;flex:none">${flagSvg(k,{wave:1})}</div><div><div class="t">Flag of the day: ${k} · ${PHON[k]}</div><div class="m">${esc(MEAN[k][0])}</div></div></a>`)};
+}
+
+// ---------- v4.1: Navigation & Stability Formula Book ----------
+NG4.tab.fb='tools';NG4.tab.fbp4='tools';
+{
+const hd=(t,s)=>header(t,s);
+const D2R=Math.PI/180,sin=x=>Math.sin(x*D2R),cos=x=>Math.cos(x*D2R),tan=x=>Math.tan(x*D2R),asin=x=>Math.asin(x)/D2R,acos=x=>Math.acos(x)/D2R,atan=x=>Math.atan(x)/D2R,n360=x=>((x%360)+360)%360;
+const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(_){return d}},LSset=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}};
+const num=v=>{if(v===undefined||v===null)return NaN;const s=String(v).trim().replace(',','.');return s===''?NaN:+s};
+// angles: "14 35.2", "14°35.2'", "14.5867"
+const ang=v=>{if(v===undefined||v===null)return NaN;const s=String(v).trim().replace(/[°º′'’″"]/g,' ').replace(',','.').trim();if(!s)return NaN;const p=s.split(/\s+/).map(Number);if(p.some(isNaN))return NaN;return p.length===1?p[0]:p.length===2?p[0]+p[1]/60:p[0]+p[1]/60+p[2]/3600};
+const fx=(x,d=2)=>isFinite(x)?(+x).toFixed(d):'–';
+const dm=(x,dp=1)=>{if(!isFinite(x))return'–';const a=Math.abs(x);let d=Math.floor(a),m=+((a-d)*60).toFixed(dp);if(m>=60){d++;m=0}return`${d}°${m.toFixed(dp).padStart(dp?dp+3:2,'0')}′`};
+const hms=h=>{if(!isFinite(h))return'–';const s=Math.round(Math.abs(h)*3600),H=Math.floor(s/3600),M=Math.floor(s/60)%60,S=s%60;return`${h<0?'−':''}${H}h ${String(M).padStart(2,'0')}m ${String(S).padStart(2,'0')}s`};
+const hm=h=>{if(!isFinite(h))return'–';const t=Math.round(Math.abs(h)*60);return`${h<0?'−':''}${Math.floor(t/60)} h ${String(t%60).padStart(2,'0')} min`};
+const pT=v=>{const s=String(v||'').trim();if(!s)return NaN;if(s.includes(':')){const[a,b]=s.split(':').map(Number);return a+(b||0)/60}const m=s.match(/^(\d+)\s*h\s*(\d+)?/i);if(m)return+m[1]+(+m[2]||0)/60;return num(s)};
+const brg=x=>String(Math.round(n360(x)*10)/10).padStart(3,'0').replace(/^(\d{3})$/,'$1.0').replace(/^(\d)\.(\d)$/,'00$1.$2').replace(/^(\d\d)\.(\d)$/,'0$1.$2');
+const B3=x=>{const v=n360(x);return(v<100?(v<10?'00':'0'):'')+v.toFixed(1)+'°'};
+const sgnName=(x,p,n)=>x>=0?p:n;
+const pad=n=>String(n).padStart(2,'0'),dtS=d=>`${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}`;
+const pDT=v=>{const m=String(v||'').match(/^(\d{4})-(\d\d)-(\d\d)[T ](\d\d):(\d\d)/);return m?Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5]):NaN};
+const ZDS=[];for(let z=-12;z<=12;z++)ZDS.push([String(z),`UTC${z<=0?'+':'−'}${Math.abs(z)} (ZD ${z>0?'+':z<0?'−':''}${Math.abs(z)})`]);ZDS.push(['-5.5','UTC+5:30 (ZD −5½)'],['-9.5','UTC+9:30 (ZD −9½)'],['-5.75','UTC+5:45 (ZD −5¾)'],['3.5','UTC−3:30 (ZD +3½)']);
+const SUN=t=>{try{if(typeof sunAt==='function')return sunAt(new Date(t))}catch(_){}const d=(t-Date.UTC(2000,0,1,12))/864e5,g=n360(357.529+.98560028*d),q=n360(280.459+.98564736*d),L=n360(q+1.915*sin(g)+.02*sin(2*g)),e=23.439-.00000036*d,ra=n360(Math.atan2(cos(e)*sin(L),cos(L))/D2R),dec=asin(sin(e)*sin(L)),gmst=n360(280.46061837+360.98564736629*d);return{gha:n360(gmst-ra),dec}};
+const err=(tru,gyro)=>{let e=((tru-gyro+540)%360)-180;return{e,txt:Math.abs(e)<.05?'No error':`${fx(Math.abs(e),1)}° ${e>0?'Low (E)':'High (W)'}`}};
+
+// ===== Calculators: fields + solver =====
+// field types: n (number), a (angle "d m"), h (hemisphere toggle attached to previous via k+'H'), s (select), t (text time), dt (datetime-local)
+const LAT=(k,l='Latitude')=>({k,l,t:'a',hem:['N','S'],ph:'14 35.2'}),LON=(k,l='Longitude')=>({k,l,t:'a',hem:['E','W'],ph:'120 58.1'}),DEC=(k='dec',l='Declination')=>({k,l,t:'a',hem:['N','S'],ph:'23 26.4'});
+const sv=(v,k,h)=>ang(v[k])*(v[k+'H']===h?-1:1);// signed angle: hemisphere h is negative
+const CALC={
+sdt:{g:'nav',i:'SDT',t:'Speed, distance & time',d:'Solve any one: D = S × T',
+ f:[{k:'mode',l:'Find',t:'s',o:[['D','Distance'],['S','Speed'],['T','Time']],w:1},{k:'S',l:'Speed',t:'n',u:'kn',ph:'12.5'},{k:'D',l:'Distance',t:'n',u:'nm',ph:'250'},{k:'T',l:'Time (h:mm or hours)',t:'t',ph:'20:00'}],
+ x:{mode:'T',S:'12.5',D:'250',T:''},
+ c(v){const S=num(v.S),D=num(v.D),T=pT(v.T),m=v.mode||'T',st=[];
+  if(m==='D'){if(!(S>0&&T>0))return{e:'Enter speed and time.'};const r=S*T;st.push(['Distance = Speed × Time',`D = ${fx(S,1)} kn × ${fx(T,3)} h`],['',`D = ${fx(r,1)} nm`]);return{st,a:[['Distance',fx(r,1)+' nm']],n:r}}
+  if(m==='S'){if(!(D>0&&T>0))return{e:'Enter distance and time.'};const r=D/T;st.push(['Speed = Distance ÷ Time',`S = ${fx(D,1)} nm ÷ ${fx(T,3)} h`],['',`S = ${fx(r,2)} kn`]);return{st,a:[['Speed',fx(r,2)+' kn']],n:r}}
+  if(!(D>0&&S>0))return{e:'Enter distance and speed.'};const r=D/S;st.push(['Time = Distance ÷ Speed',`T = ${fx(D,1)} nm ÷ ${fx(S,1)} kn`],['',`T = ${fx(r,3)} h`],['Hours → h min',`0.${fx(r,3).split('.')[1]} h × 60 = ${fx((r%1)*60,1)} min`]);return{st,a:[['Time',hm(r)]],n:r}},
+ dg:v=>{const m=v.mode||'T';const hi=k=>k===m?'#ff7a1a':'var(--sea)';return`<svg class="fb-dg" viewBox="0 0 300 150" role="img" aria-label="Speed distance time triangle"><path d="M150 12 L280 138 H20Z" fill="var(--soft)" stroke="var(--sea)" stroke-width="3"/><path d="M60 80 H240 M150 80 V138" stroke="var(--sea)" stroke-width="3"/><text x="150" y="68" text-anchor="middle" font-size="34" font-weight="700" fill="${hi('D')}">D</text><text x="100" y="124" text-anchor="middle" font-size="30" font-weight="700" fill="${hi('S')}">S</text><text x="200" y="124" text-anchor="middle" font-size="30" font-weight="700" fill="${hi('T')}">T</text><text x="150" y="112" text-anchor="middle" font-size="20" fill="var(--mute)">×</text></svg><p class="m" style="margin:4px 0 0">Cover the one you want: D = S × T, S = D ÷ T, T = D ÷ S.</p>`}},
+req:{g:'nav',i:'kn',t:'Required speed',d:'Distance to go and ETA across time zones',
+ f:[{k:'dtg',l:'Distance to go',t:'n',u:'nm',ph:'486'},{k:'now',l:'Now (ship’s time)',t:'dt'},{k:'nz',l:'Ship’s zone now',t:'s',o:ZDS},{k:'eta',l:'Required ETA (local time at port)',t:'dt'},{k:'ez',l:'Port’s zone',t:'s',o:ZDS},{k:'sp',l:'Present speed (optional)',t:'n',u:'kn',ph:'12.0'}],
+ x:{dtg:'486',nz:'-8',ez:'-9',sp:'12'},
+ c(v){const D=num(v.dtg),a=pDT(v.now),b=pDT(v.eta),za=num(v.nz),zb=num(v.ez);if(!(D>0)||!isFinite(a)||!isFinite(b))return{e:'Enter distance to go, now and required ETA.'};
+  const ua=a+za*36e5,ub=b+zb*36e5,h=(ub-ua)/36e5,st=[];if(h<=0)return{e:'ETA is before now (check the dates and zones).'};
+  st.push(['Change both times to UTC: UTC = ZT + ZD',`Now ${dtS(new Date(a))} ${za>=0?'+':'−'} ${Math.abs(za)} h = ${dtS(new Date(ua))} UTC`],['',`ETA ${dtS(new Date(b))} ${zb>=0?'+':'−'} ${Math.abs(zb)} h = ${dtS(new Date(ub))} UTC`],['Time available',`${fx(h,3)} h (${hm(h)})`],['Required speed = Distance ÷ Time',`${fx(D,1)} nm ÷ ${fx(h,3)} h = ${fx(D/h,2)} kn`]);
+  const sp=num(v.sp),a2=[['Required speed',fx(D/h,2)+' kn'],['Time available',hm(h)]];if(sp>0){const t2=D/sp,ea=new Date(ua+t2*36e5),el=new Date(ea.getTime()-zb*36e5);st.push(['At present speed',`${fx(D,1)} ÷ ${fx(sp,1)} = ${fx(t2,2)} h → ETA ${dtS(el)} port time`]);a2.push(['ETA at present speed',dtS(el).slice(5)])}
+  return{st,a:a2,n:D/h}}},
+turn:{g:'nav',i:'↻',t:'Turning circle & wheel-over',d:'Radius from speed and ROT, wheel-over distance',
+ f:[{k:'V',l:'Speed',t:'n',u:'kn',ph:'13'},{k:'ROT',l:'Rate of turn',t:'n',u:'°/min',ph:'30'},{k:'A',l:'Course alteration',t:'n',u:'°',ph:'60'},{k:'reach',l:'Reach before the ship starts to turn',t:'n',u:'cables',ph:'1'}],
+ x:{V:'13',ROT:'30',A:'60',reach:'1'},
+ c(v){const V=num(v.V),r=num(v.ROT),A=num(v.A),d0=(num(v.reach)||0)/10;if(!(V>0&&r>0))return{e:'Enter speed and rate of turn.'};const R=.9549*V/r,st=[];
+  st.push(['Radius (nm) = V ÷ (ROT in radians per hour)',`R = ${fx(V,1)} ÷ (${fx(r,1)} × 60 × π/180)`],['Short form: R = 0.955 × V ÷ ROT',`R = 0.955 × ${fx(V,1)} ÷ ${fx(r,1)} = ${fx(R,3)} nm = ${fx(R*10,2)} cables = ${fx(R*1852,0)} m`]);
+  const a=[['Radius',`${fx(R,2)} nm · ${fx(R*1852,0)} m`]];
+  if(A>0&&A<180){const w=R*tan(A/2),tt=A/r,adv=d0+(A<=90?R*sin(A):R),tr=R*(1-cos(A));st.push(['Wheel-over: distance before the turning point (WOP)',`R × tan(A/2) = ${fx(R,3)} × tan ${fx(A/2,1)}° = ${fx(w,3)} nm = ${fx(w*10,2)} cables`],['Time to turn',`${fx(A,0)}° ÷ ${fx(r,1)}°/min = ${fx(tt,1)} min`],[`Advance for ${fx(A,0)}° (theory, with reach)`,`${fx(d0,2)} + ${A<=90?`R × sin ${fx(A,0)}°`:'R'} = ${fx(adv,2)} nm`],[`Transfer for ${fx(A,0)}°`,`R × (1 − cos ${fx(A,0)}°) = ${fx(tr,2)} nm`],['Tactical diameter (theory)',`2R = ${fx(2*R,2)} nm`]);
+   a.push(['Wheel-over',`${fx(w*10,1)} cables before`],['Time to turn',fx(tt,1)+' min'])}
+  st.push(['Note','Theory for a steady turn. Your ship’s manoeuvring data (pilot card, wheelhouse poster) is better.']);return{st,a,n:R}},
+ dg:(v,o)=>{const V=num(v.V),r=num(v.ROT),A=Math.min(179,num(v.A)||90);if(!(V>0&&r>0))return'';const R=.9549*V/r,d0=(num(v.reach)||0)/10,S=Math.min(92/R,250/(d0+R*2.4)),x0=70,cx=x0+R*S,y0=30+R*S+20,base=y0+d0*S,H=Math.max(base+50,y0+R*S+30);let p=`M${x0} ${base+30} L${x0} ${y0}`;for(let t=0;t<=360;t+=5){p+=` L${(cx-R*S*Math.cos(t*D2R)).toFixed(1)} ${(y0-R*S*Math.sin(t*D2R)).toFixed(1)}`}
+  const ax=cx-R*S*Math.cos(A*D2R),ay=y0-R*S*Math.sin(A*D2R);
+  return`<svg class="fb-dg" viewBox="0 0 340 ${H}" style="background:#06213a" role="img" aria-label="Turning circle"><path d="M${x0} ${base+30}V8" stroke="rgba(255,255,255,.2)" stroke-dasharray="4 5"/><path id="fbTP" d="${p}" fill="none" stroke="#5aa8ec" stroke-width="2.5"/>
+  <path d="M${x0} ${y0}V${y0-R*S}H${cx}" fill="none" stroke="#ffd166" stroke-dasharray="3 3"/><text x="${x0-6}" y="${y0-R*S/2}" text-anchor="end" fill="#ffd166" font-size="11">advance</text><text x="${(x0+cx)/2}" y="${y0-R*S-7}" text-anchor="middle" fill="#ffd166" font-size="11">transfer (90°)</text>
+  <path d="M${x0} ${y0}H${x0+2*R*S}" stroke="#ff8a80" stroke-width="1.5"/><text x="${cx}" y="${y0+R*S+18}" text-anchor="middle" fill="#ff8a80" font-size="11.5">tactical diameter ≈ 2R = ${fx(2*R,2)} nm</text>
+  ${d0>0?`<text x="${x0-6}" y="${(y0+base)/2+8}" text-anchor="end" fill="#9fc3e6" font-size="10.5">reach</text>`:''}<circle cx="${ax}" cy="${ay}" r="4.5" fill="#ff7a1a"/><text x="${ax+(cx-ax)*.25}" y="${ay+(y0-ay)*.25+14}" text-anchor="middle" fill="#ffb28a" font-size="11.5" font-weight="700">${fx(A,0)}° turned</text>
+  <g><path d="M10 0 L-6 5 L-3 0 L-6 -5Z" fill="#fff"/><animateMotion dur="6s" repeatCount="indefinite" rotate="auto"><mpath href="#fbTP"/></animateMotion></g></svg>`}},
+arc:{g:'nav',i:'15°',t:'Time conversion (arc ⇄ time)',d:'15° = 1 h · 1° = 4 min · 1′ = 4 s',
+ f:[{k:'mode',l:'Convert',t:'s',o:[['a','Arc → time'],['t','Time → arc']],w:1},{k:'arc',l:'Arc (longitude, LHA…)',t:'a',ph:'121 37.5'},{k:'tm',l:'Time (h m s, e.g. 8 06 30)',t:'tx',ph:'8 06 30'}],
+ x:{mode:'a',arc:'121 37.5',tm:'8 06 30'},
+ c(v){const st=[];if((v.mode||'a')==='a'){const A=ang(v.arc);if(!isFinite(A))return{e:'Enter an angle, e.g. 121 37.5'};const h=A/15,dg=Math.floor(A),mn=(A-dg)*60;
+   st.push(['Rule','15° = 1 h · 1° = 4 min · 15′ = 1 min · 1′ = 4 s'],[`${dg}° × 4 min`,`${dg*4} min = ${hm(dg*4/60)}`],[`${fx(mn,1)}′ × 4 s`,`${fx(mn*4,1)} s`],['Total',`${dm(A)} = ${hms(h)}`]);return{st,a:[['Time',hms(h)]],n:h*60}}
+  const p=String(v.tm||'').trim().split(/[\s:hms]+/).filter(Boolean).map(Number),h=(p[0]||0)+(p[1]||0)/60+(p[2]||0)/3600;if(!p.length||p.some(isNaN))return{e:'Enter a time, e.g. 8 06 30'};const A=h*15;
+  st.push(['Rule','1 h = 15° · 1 min = 15′ · 1 s = 15″'],[`${p[0]||0} h × 15`,`${(p[0]||0)*15}°`],[`${p[1]||0} min × 15′`,`${(p[1]||0)*15}′ = ${dm((p[1]||0)/4)}`],[`${p[2]||0} s × 15″`,`${(p[2]||0)*15}″ = ${fx((p[2]||0)/4,2)}′`],['Total',`${hms(h)} = ${dm(A)}`]);return{st,a:[['Arc',dm(A)]],n:A}}},
+zone:{g:'nav',i:'ZD',t:'Zone time, UTC, ZD & LMT',d:'ZD from longitude; ZT ⇄ UTC ⇄ LMT',
+ f:[LON('lon'),{k:'type',l:'The time I have is',t:'s',o:[['ZT','Zone time (ship’s clock)'],['UTC','UTC (GMT)'],['LMT','Local mean time']]},{k:'when',l:'Date and time',t:'dt'}],
+ x:{lon:'120 58.1',lonH:'E',type:'ZT'},
+ c(v){const L=sv(v,'lon','W'),t=pDT(v.when);if(!isFinite(L))return{e:'Enter the longitude.'};const al=Math.abs(L);let zd=-Math.sign(L)*Math.round(al/15);if(al>172.5)zd=L>0?-12:12;const st=[];
+  st.push(['Zone description: longitude ÷ 15, rounded',`${dm(al)} ${L>=0?'E':'W'} ÷ 15 = ${fx(al/15,2)} → zone ${Math.abs(zd)}`],['Name it: west longitude +, east longitude −',`ZD = ${zd>0?'+':zd<0?'−':''}${Math.abs(zd)}`]);
+  const lt=L/15;st.push(['Longitude in time (for LMT)',`${dm(al)} = ${hms(Math.abs(lt))} ${L>=0?'E':'W'}`]);
+  const a=[['ZD',(zd>0?'+':zd<0?'−':'')+Math.abs(zd)],['Longitude in time',hms(Math.abs(lt))+(L>=0?' E':' W')]];
+  if(isFinite(t)){let u;const ty=v.type||'ZT';if(ty==='ZT'){u=t+zd*36e5;st.push(['UTC = ZT + ZD',`${dtS(new Date(t))} ${zd>=0?'+':'−'} ${Math.abs(zd)} h = ${dtS(new Date(u))} UTC`])}else if(ty==='LMT'){u=t-lt*36e5;st.push(['UTC = LMT − longitude east (or + west)',`${dtS(new Date(t))} ${L>=0?'−':'+'} ${hms(Math.abs(lt))} = ${dtS(new Date(u))} UTC`])}else u=t;
+   const zt=u-zd*36e5,lm=u+lt*36e5;if(ty!=='ZT')st.push(['ZT = UTC − ZD',`${dtS(new Date(u))} ${zd>=0?'−':'+'} ${Math.abs(zd)} h = ${dtS(new Date(zt))}`]);if(ty!=='LMT')st.push(['LMT = UTC + longitude east (− west)',`${dtS(new Date(u))} ${L>=0?'+':'−'} ${hms(Math.abs(lt))} = ${dtS(new Date(Math.round(lm/6e4)*6e4))}`]);
+   a.push(['UTC',dtS(new Date(u))],['Zone time',dtS(new Date(zt))],['LMT',dtS(new Date(Math.round(lm/6e4)*6e4))])}
+  st.push(['Date line','Crossing 180° westbound (going west): add a day. Eastbound: repeat the day.']);return{st,a,n:zd}}},
+var:{g:'nav',i:'V',t:'Variation from chart or ECDIS',d:'Update chart variation, then T V M D C',
+ f:[{k:'cv',l:'Variation on the chart',t:'a',hem:['E','W'],ph:'2 30'},{k:'yr',l:'Year printed',t:'n',ph:'2015'},{k:'ac',l:'Annual change',t:'n',u:'′ / year',ph:'8'},{k:'dir',l:'Change is',t:'s',o:[['inc','increasing'],['dec','decreasing']]},{k:'now',l:'This year',t:'n',ph:'2026'},{k:'ec',l:'…or variation shown on ECDIS (overrides)',t:'a',hem:['E','W'],ph:''},{k:'dev',l:'Deviation (from the deviation card)',t:'a',hem:['E','W'],ph:'1 30'},{k:'ct',l:'Course I have',t:'s',o:[['T','True'],['C','Compass']]},{k:'cr',l:'Course',t:'n',u:'°',ph:'075'}],
+ x:{cv:'2 30',cvH:'W',yr:'2015',ac:'8',dir:'dec',now:String(new Date().getFullYear()),devH:'E',dev:'1 30',ct:'T',cr:'075'},
+ c(v){const st=[],a=[];let V=NaN;const E=ang(v.ec);
+  if(isFinite(E)){V=E*(v.ecH==='W'?-1:1);st.push(['Variation from ECDIS',`${dm(Math.abs(V))} ${V>=0?'E':'W'}`])}
+  else{const c0=sv(v,'cv','W'),y=num(v.yr),n=num(v.now)||new Date().getFullYear(),ac=num(v.ac)||0;if(!isFinite(c0)||!isFinite(y))return{e:'Enter the chart variation and its year (or the ECDIS value).'};const yrs=n-y,ch=yrs*ac/60,mag=Math.abs(c0)+(v.dir==='dec'?-ch:ch);V=Math.sign(c0||1)*mag;
+   st.push(['Years since printed',`${n} − ${y} = ${yrs} years`],['Total change',`${yrs} × ${fx(ac,1)}′ = ${fx(yrs*ac,1)}′ = ${dm(ch)} (${v.dir==='dec'?'decreasing':'increasing'})`],['Variation now',`${dm(Math.abs(c0))} ${c0>=0?'E':'W'} ${v.dir==='dec'?'−':'+'} ${dm(ch)} = ${dm(Math.abs(V))} ${V>=0?'E':'W'}`+(mag<0?' (passed through zero, so the name changes)':'')])}
+  a.push(['Variation',`${dm(Math.abs(V))} ${V>=0?'E':'W'}`]);
+  const dv=sv(v,'dev','W'),cr=num(v.cr);if(isFinite(dv)){const ce=V+dv;st.push(['Compass error = variation + deviation (E +, W −)',`${fx(V,2)}° ${dv>=0?'+':'−'} ${fx(Math.abs(dv),2)}° = ${fx(Math.abs(ce),2)}° ${ce>=0?'E':'W'}`]);a.push(['Compass error',`${dm(Math.abs(ce))} ${ce>=0?'E':'W'}`]);
+   if(isFinite(cr)){if((v.ct||'T')==='T'){const m=n360(cr-V),c=n360(m-dv);st.push(['True → Magnetic: subtract E, add W',`${B3(cr)} ${V>=0?'−':'+'} ${fx(Math.abs(V),1)}° = ${B3(m)} M`],['Magnetic → Compass',`${B3(m)} ${dv>=0?'−':'+'} ${fx(Math.abs(dv),1)}° = ${B3(c)} C`]);a.push(['Compass course',B3(c)])}
+    else{const m=n360(cr+dv),t=n360(m+V);st.push(['Compass → Magnetic: add E, subtract W (“Error East, compass least”)',`${B3(cr)} ${dv>=0?'+':'−'} ${fx(Math.abs(dv),1)}° = ${B3(m)} M`],['Magnetic → True',`${B3(m)} ${V>=0?'+':'−'} ${fx(Math.abs(V),1)}° = ${B3(t)} T`]);a.push(['True course',B3(t)])}}}
+  return{st,a,n:V}}},
+abc:{g:'gyro',i:'ABC',t:'ABC method (by calculator)',d:'A = tan lat ÷ tan LHA · B = tan dec ÷ sin LHA',
+ f:[LAT('lat'),{k:'lha',l:'LHA',t:'a',ph:'300 00'},DEC(),{k:'gy',l:'Gyro bearing (optional)',t:'n',u:'°',ph:'104.5'},{k:'sun',l:'Sun: fill LHA & dec from UTC time + longitude',t:'dt',w:1},LON('lon')],
+ x:{lat:'50 00',latH:'N',lha:'300 00',dec:'15 00',decH:'N',lonH:'E'},
+ fill(v){const t=pDT(v.sun),L=sv(v,'lon','W');if(!isFinite(t)||!isFinite(L))return null;const s=SUN(t);return{lha:dm(n360(s.gha+L),1).replace('°',' ').replace('′',''),dec:dm(Math.abs(s.dec),1).replace('°',' ').replace('′',''),decH:s.dec>=0?'N':'S'}},
+ c(v){const lat=sv(v,'lat','S'),H=ang(v.lha),d=sv(v,'dec','S');if(![lat,H,d].every(isFinite))return{e:'Enter latitude, LHA and declination.'};const h=n360(H);if(Math.abs(sin(h))<1e-6)return{e:'Body on the meridian (LHA 0° or 180°): azimuth is 000° or 180°.'};
+  const Am=Math.abs(tan(lat)/tan(h)),Bm=Math.abs(tan(d)/sin(h)),inside=h>90&&h<270,latN=lat>=0?'N':'S',Aname=inside?latN:(latN==='N'?'S':'N'),Bname=d>=0?'N':'S';
+  const An=Aname==='N'?Am:-Am,Bn=Bname==='N'?Bm:-Bm,Cn=An+Bn,Cname=Cn>=0?'N':'S',Cm=Math.abs(Cn),az=atan(1/(Cm*cos(lat))),EW=h>180?'E':'W';
+  const tru=Cname==='N'?(EW==='E'?az:360-az):(EW==='E'?180-az:180+az),st=[];
+  st.push(['A = tan lat ÷ tan LHA',`tan ${dm(Math.abs(lat))} ÷ tan ${dm(h)} = ${fx(Am,4)}`],['Name A: opposite to latitude, except LHA 90°–270° (same as lat)',`LHA ${fx(h,1)}° ${inside?'is':'is not'} between 90° and 270° → A ${fx(Am,4)} ${Aname}`],
+   ['B = tan dec ÷ sin LHA',`tan ${dm(Math.abs(d))} ÷ sin ${dm(h)} = ${fx(Bm,4)}`],['Name B: same as declination',`B ${fx(Bm,4)} ${Bname}`],
+   ['C = A ± B (same names add, different subtract; name of the larger)',`${fx(Am,4)} ${Aname} ${Aname===Bname?'+':'−'} ${fx(Bm,4)} ${Bname} = ${fx(Cm,4)} ${Cname}`],
+   ['Azimuth = tan⁻¹ (1 ÷ (C × cos lat))',`tan⁻¹ (1 ÷ (${fx(Cm,4)} × cos ${dm(Math.abs(lat))})) = ${fx(az,1)}°`],['Name it: C first, then E if LHA > 180° (body east), W if less',`${Cname} ${fx(az,1)}° ${EW}`],['True azimuth',B3(tru)]);
+  const a=[['Azimuth',`${Cname} ${fx(az,1)}° ${EW}`],['True',B3(tru)]];const g=num(v.gy);if(isFinite(g)){const E=err(tru,g);st.push(['Gyro error = True − Gyro',`${B3(tru)} − ${B3(g)} → ${E.txt}`]);a.push(['Gyro error',E.txt])}
+  return{st,a,n:tru}}},
+azi:{g:'gyro',i:'Az',t:'Gyro error by azimuth',d:'Sun from the app’s almanac, or any body from the Nautical Almanac',
+ f:[{k:'body',l:'Body',t:'s',o:[['sun','Sun (automatic GHA & dec)'],['man','Star / Moon / planet (type GHA & dec)']],w:1},{k:'when',l:'Time of bearing (UTC)',t:'dt'},LAT('lat'),LON('lon'),{k:'gha',l:'GHA (manual body)',t:'a',ph:'210 15.3'},DEC(),{k:'gy',l:'Gyro bearing',t:'n',u:'°',ph:'236.3'}],
+ x:{body:'sun',lat:'20 00',latH:'N',lon:'60 00',lonH:'W',decH:'S',gy:'238.3',when:'2026-12-17T20:00'},
+ c(v){const lat=sv(v,'lat','S'),L=sv(v,'lon','W');if(!isFinite(lat)||!isFinite(L))return{e:'Enter latitude and longitude.'};let G,d;const st=[];
+  if((v.body||'sun')==='sun'){const t=pDT(v.when);if(!isFinite(t))return{e:'Enter the UTC time of the bearing.'};const s=SUN(t);G=s.gha;d=s.dec;st.push(['Sun at '+dtS(new Date(t))+' UTC (almanac)',`GHA ${dm(G)} · Dec ${dm(Math.abs(d))} ${d>=0?'N':'S'}`])}
+  else{G=ang(v.gha);d=sv(v,'dec','S');if(!isFinite(G)||!isFinite(d))return{e:'Enter GHA and declination from the almanac.'};st.push(['From the Nautical Almanac',`GHA ${dm(G)} · Dec ${dm(Math.abs(d))} ${d>=0?'N':'S'}`])}
+  const h=n360(G+L);st.push(['LHA = GHA + longitude east (− west)',`${dm(G)} ${L>=0?'+':'−'} ${dm(Math.abs(L))} = ${dm(h)}`]);
+  const alt=asin(sin(lat)*sin(d)+cos(lat)*cos(d)*cos(h)),y=-sin(h)*cos(d),x=cos(lat)*sin(d)-sin(lat)*cos(d)*cos(h),Z=n360(Math.atan2(y,x)/D2R);
+  st.push(['Altitude: sin h = sin lat sin dec + cos lat cos dec cos LHA',`h = ${dm(alt)}${alt<0?' (below the horizon)':''}`],['Azimuth: tan Z = −sin LHA cos dec ÷ (cos lat sin dec − sin lat cos dec cos LHA)',`= ${fx(y,4)} ÷ ${fx(x,4)} → Z = ${B3(Z)} (quadrant from the signs)`]);
+  const ab=CALC.abc.c({lat:v.lat,latH:v.latH,lha:String(h),dec:String(Math.abs(d)),decH:d>=0?'N':'S'});if(ab&&!ab.e)st.push(['Cross-check by ABC',`True ${ab.a[1][1]} ✓`]);
+  const a=[['True azimuth',B3(Z)],['Altitude',dm(alt)]];const g=num(v.gy);if(isFinite(g)){const E=err(Z,g);st.push(['Gyro error = True − Gyro',`${B3(Z)} − ${B3(g)} → ${E.txt}`]);a.push(['Gyro error',E.txt])}
+  if(Math.abs(alt)>30)st.push(['Tip','Bearings are most accurate when the body is low (altitude under about 20°).']);return{st,a,n:Z}}},
+amp:{g:'gyro',i:'Amp',t:'Gyro error by amplitude',d:'sin amp = sin dec ÷ cos lat',
+ f:[{k:'rs',l:'Sun is',t:'s',o:[['r','Rising'],['s','Setting']]},{k:'mt',l:'Bearing taken when',t:'s',o:[['c','Centre on celestial horizon (lower limb ~½ diameter above visible horizon)'],['v','Centre on the visible horizon']],w:1},LAT('lat'),DEC(),{k:'date',l:'…or Sun’s dec from date & approx UTC',t:'dt'},{k:'eye',l:'Height of eye (visible horizon)',t:'n',u:'m',ph:'25'},{k:'gy',l:'Gyro bearing',t:'n',u:'°',ph:'067.5'}],
+ x:{rs:'r',mt:'c',lat:'30 00',latH:'N',dec:'20 00',decH:'N',eye:'25',gy:'067.5'},
+ fill(v){const t=pDT(v.date);if(!isFinite(t))return null;const s=SUN(t);return{dec:dm(Math.abs(s.dec),1).replace('°',' ').replace('′',''),decH:s.dec>=0?'N':'S'}},
+ c(v){const lat=sv(v,'lat','S'),d=sv(v,'dec','S');if(!isFinite(lat)||!isFinite(d))return{e:'Enter latitude and declination.'};const st=[],rise=(v.rs||'r')==='r',dN=d>=0?'N':'S';let tru,ampV;
+  if((v.mt||'c')==='c'){const s=sin(Math.abs(d))/cos(lat);if(s>=1)return{e:'The Sun does not rise or set at this latitude and declination.'};ampV=asin(s);
+   st.push(['sin amplitude = sin dec ÷ cos lat',`sin ${dm(Math.abs(d))} ÷ cos ${dm(Math.abs(lat))} = ${fx(sin(Math.abs(d)),5)} ÷ ${fx(cos(lat),5)} = ${fx(s,5)}`],['Amplitude',`${fx(ampV,1)}° → ${rise?'E':'W'} ${fx(ampV,1)}° ${dN}`]);
+   tru=rise?(dN==='N'?90-ampV:90+ampV):(dN==='N'?270+ampV:270-ampV);st.push(['Convert to true bearing',`${rise?'090°':'270°'} ${(rise?dN==='N':dN==='S')?'−':'+'} ${fx(ampV,1)}° = ${B3(tru)}`])}
+  else{const e=num(v.eye)||0,dip=1.76*Math.sqrt(e),hT=-(dip+34.5)/60;const x=(sin(d)-sin(lat)*sin(hT))/(cos(lat)*cos(hT));if(Math.abs(x)>1)return{e:'No rising or setting at this latitude.'};const Z0=acos(x);tru=rise?Z0:360-Z0;ampV=Math.abs(90-Z0);
+   st.push(['Dip = 1.76 × √eye',`1.76 × √${fx(e,1)} = ${fx(dip,1)}′`],['True altitude of the centre on the visible horizon',`−(dip + refraction 34.5′) = −${fx(dip+34.5,1)}′ = ${fx(hT,3)}°`],['cos Z = (sin dec − sin lat sin h) ÷ (cos lat cos h)',`(${fx(sin(d),5)} − ${fx(sin(lat),5)} × ${fx(sin(hT),5)}) ÷ (${fx(cos(lat),5)} × ${fx(cos(hT),5)}) = ${fx(x,5)}`],['Z',`${fx(Z0,1)}° from N → true bearing ${B3(tru)}`]);
+   const s=sin(Math.abs(d))/cos(lat);if(s<1){const c0=asin(s),t0=rise?(dN==='N'?90-c0:90+c0):(dN==='N'?270+c0:270-c0);st.push(['Compared with the celestial-horizon amplitude',`${B3(t0)} → correction ${fx(n360(tru-t0+180)-180,1)}°`])}}
+  const a=[['Amplitude',`${rise?'E':'W'} ${fx(ampV,1)}° ${dN}`],['True bearing',B3(tru)]];const g=num(v.gy);if(isFinite(g)){const E=err(tru,g);st.push(['Gyro error = True − Gyro',`${B3(tru)} − ${B3(g)} → ${E.txt}`]);a.push(['Gyro error',E.txt])}
+  return{st,a,n:tru}},
+ dg:(v,o)=>{if(!o||o.e)return'';const tru=o.n,rise=(v.rs||'r')==='r',cx=170,cy=140,R=120,ang0=rise?90:270,x=cx+R*Math.sin(tru*D2R),y=cy-R*.18*Math.cos(tru*D2R),ex=cx+R*Math.sin(ang0*D2R),ey=cy-R*.18*Math.cos(ang0*D2R);
+  return`<svg class="fb-dg" viewBox="0 0 340 190" role="img" aria-label="Amplitude diagram"><defs><linearGradient id="fbSk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb46b"/><stop offset=".7" stop-color="#ffd9a8"/><stop offset="1" stop-color="#9cc7ea"/></linearGradient></defs><rect width="340" height="190" fill="url(#fbSk)"/>
+  <rect y="${cy}" width="340" height="${190-cy}" fill="#1f6fb5"/><ellipse cx="${cx}" cy="${cy}" rx="${R}" ry="${R*.18}" fill="none" stroke="rgba(255,255,255,.7)" stroke-dasharray="4 4"/>
+  <text x="${cx}" y="${cy-R*.18-6}" text-anchor="middle" font-size="12" fill="#0b2a46">N</text><text x="${ex}" y="${ey+18}" text-anchor="middle" font-size="12" fill="#fff">${rise?'E 090°':'W 270°'}</text>
+  <line x1="${cx}" y1="${cy}" x2="${ex}" y2="${ey}" stroke="#fff" stroke-width="1.5"/><line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#ff7a1a" stroke-width="2.5"/><circle cx="${cx}" cy="${cy}" r="4" fill="#0b2a46"/>
+  <g class="fb-rise" style="--x0:0px;--y0:30px"><circle cx="${x}" cy="${y-14}" r="14" fill="#ffcf33" stroke="#ff9f1a" stroke-width="3"/></g><text x="${(x+ex)/2}" y="${cy+30}" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">amplitude ${fx(Math.abs(n360(tru-ang0+180)-180),1)}°</text></svg>`}},
+fwa:{g:'stab',i:'FWA',t:'FWA, DWA & loading in dock water',d:'FWA = Δ ÷ (4 × TPC) · DWA = FWA × (1025 − ρ) ÷ 25',
+ f:[{k:'disp',l:'Summer displacement Δ',t:'n',u:'t',ph:'20000'},{k:'tpc',l:'TPC (salt water)',t:'n',u:'t/cm',ph:'25'},{k:'rho',l:'Dock water density',t:'n',u:'kg/m³',ph:'1010'},{k:'sd',l:'Summer draft (optional)',t:'n',u:'m',ph:'9.50'},{k:'pd',l:'Present mean draft in dock water (optional)',t:'n',u:'m',ph:'9.30'}],
+ x:{disp:'20000',tpc:'25',rho:'1010',sd:'9.50',pd:'9.30'},
+ c(v){const D=num(v.disp),T=num(v.tpc);let r=num(v.rho);if(!(D>0&&T>0))return{e:'Enter displacement and TPC.'};if(r>0&&r<2)r*=1000;const st=[],F=D/(4*T);st.push(['FWA (mm) = Δ ÷ (4 × TPC)',`${fx(D,0)} ÷ (4 × ${fx(T,2)}) = ${fx(F,1)} mm`]);const a=[['FWA',fx(F,0)+' mm']];
+  if(r>0){if(r<1000||r>1025)st.push(['Note','Dock water is normally between 1000 and 1025 kg/m³.']);const DW=F*(1025-r)/25;st.push(['DWA (mm) = FWA × (1025 − ρ) ÷ 25',`${fx(F,1)} × (1025 − ${fx(r,0)}) ÷ 25 = ${fx(DW,1)} mm`]);a.push(['DWA',fx(DW,0)+' mm']);
+   const sd=num(v.sd);if(sd>0){const mx=sd+DW/1000;st.push(['Max draft in dock water = summer draft + DWA',`${fx(sd,3)} + ${fx(DW/1000,3)} = ${fx(mx,3)} m`]);a.push(['Load to (dock water)',fx(mx,3)+' m']);
+    const pd=num(v.pd);if(pd>0){const tdw=T*r/1025,cm=(mx-pd)*100,load=cm*tdw;st.push(['TPC in dock water = TPC × ρ ÷ 1025',`${fx(T,2)} × ${fx(r,0)} ÷ 1025 = ${fx(tdw,2)} t/cm`],['Still to load = (max − present) × TPC(dw)',`${fx(cm,1)} cm × ${fx(tdw,2)} = ${fx(load,0)} t`]);a.push([load>=0?'Can still load':'Over by',fx(Math.abs(load),0)+' t'])}}}
+  return{st,a,n:F}},
+ dg:(v,o)=>{if(!o||o.e)return'';const F=num(v.disp)/(4*num(v.tpc));let r=num(v.rho);if(r>0&&r<2)r*=1000;const s=Math.min(.45,60/F),DW=r>0?F*(1025-r)/25:0,y0=150,ys=y0,yf=y0-F*s,yd=y0-DW*s;
+  return`<svg class="fb-dg" viewBox="0 0 320 230" role="img" aria-label="Load line marks"><rect width="320" height="230" fill="#7a2a20"/>
+  <circle cx="80" cy="${y0}" r="38" fill="none" stroke="#fff" stroke-width="5"/><rect x="36" y="${y0-3}" width="88" height="6" fill="#fff"/><text x="57" y="${y0-14}" font-size="16" font-weight="700" fill="#fff">L</text><text x="92" y="${y0-14}" font-size="16" font-weight="700" fill="#fff">R</text>
+  <rect x="160" y="${y0-70}" width="5" height="120" fill="#fff"/>
+  ${[['TF',y0-F*s*.6-F*s],[' F',yf],[' T',y0-F*s*.6],[' S',ys],[' W',y0+F*s*.6]].map(([l,y],i)=>`<rect x="${l.trim()==='TF'||l.trim()==='F'?135:165}" y="${y-2.5}" width="30" height="5" fill="#fff"/><text x="${l.trim()==='TF'||l.trim()==='F'?110:200}" y="${y+5}" font-size="13" font-weight="700" fill="#fff">${l.trim()}</text>`).join('')}
+  <g class="fb-bob"><rect x="0" y="${yd}" width="320" height="${230-yd}" fill="rgba(31,111,181,.55)"/><path d="M0 ${yd} H320" stroke="#bfe0ff" stroke-width="2"/></g>
+  </svg><p class="m" style="margin:6px 0 0"><b>FWA ${fx(F,0)} mm</b> (S → F) · <b>dock water ${r||'–'}: DWA ${fx(DW,0)} mm</b> (blue line). In dock water the ship may sink below the S mark by the DWA, and floats up to S when she reaches salt water.</p>`}},
+dens:{g:'stab',i:'ρ',t:'Change of draft, density & displacement',d:'Same Δ in new water · same draft in new water',
+ f:[{k:'mode',l:'Problem',t:'s',o:[['sink','Same displacement, new water (sinkage / rise)'],['disp','Same draft, new water (new displacement)']],w:1},{k:'disp',l:'Displacement Δ',t:'n',u:'t',ph:'20000'},{k:'tpc',l:'TPC in the first water',t:'n',u:'t/cm',ph:'25'},{k:'r1',l:'Density from',t:'n',u:'kg/m³',ph:'1025'},{k:'r2',l:'Density to',t:'n',u:'kg/m³',ph:'1000'},{k:'dr',l:'Mean draft (optional)',t:'n',u:'m',ph:'9.50'}],
+ x:{mode:'sink',disp:'20000',tpc:'25',r1:'1025',r2:'1000',dr:'9.50'},
+ c(v){let r1=num(v.r1),r2=num(v.r2);const D=num(v.disp),T=num(v.tpc);if(r1>0&&r1<2)r1*=1000;if(r2>0&&r2<2)r2*=1000;if(!(D>0&&r1>0&&r2>0))return{e:'Enter displacement and both densities.'};const st=[];
+  if((v.mode||'sink')==='disp'){const D2=D*r2/r1;st.push(['Same draft → same underwater volume, so Δ₂ = Δ₁ × ρ₂ ÷ ρ₁',`${fx(D,0)} × ${fx(r2,0)} ÷ ${fx(r1,0)} = ${fx(D2,1)} t`],['Change of displacement',`${fx(D2-D,1)} t`]);return{st,a:[['New displacement',fx(D2,0)+' t'],['Change',(D2>=D?'+':'')+fx(D2-D,0)+' t']],n:D2}}
+  if(!(T>0))return{e:'Enter TPC.'};const V1=D/(r1/1000),V2=D/(r2/1000),cm=D*(r1-r2)/(r2*T);
+  st.push(['Volume in first water = Δ ÷ ρ₁',`${fx(D,0)} ÷ ${fx(r1/1000,3)} = ${fx(V1,1)} m³`],['Volume in new water = Δ ÷ ρ₂',`${fx(D,0)} ÷ ${fx(r2/1000,3)} = ${fx(V2,1)} m³`],['Extra volume',`${fx(V2-V1,1)} m³`],['Sinkage (cm) = Δ × (ρ₁ − ρ₂) ÷ (ρ₂ × TPC₁)',`${fx(D,0)} × ${fx(r1-r2,0)} ÷ (${fx(r2,0)} × ${fx(T,2)}) = ${fx(cm,2)} cm`]);
+  if(r1===1025&&r2===1000)st.push(['Check: SW → FW sinkage equals the FWA',`${fx(D/(4*T),1)} mm ✓`]);const a=[[cm>=0?'Sinkage':'Rise',fx(Math.abs(cm),1)+' cm']];const dr=num(v.dr);if(dr>0){st.push(['New mean draft',`${fx(dr,3)} ${cm>=0?'+':'−'} ${fx(Math.abs(cm)/100,3)} = ${fx(dr+cm/100,3)} m`]);a.push(['New draft',fx(dr+cm/100,3)+' m'])}
+  return{st,a,n:cm}}},
+tpc:{g:'stab',i:'TPC',t:'TPC & TPI',d:'TPC = Aw × ρ ÷ 100 · TPI = A ÷ 420 (SW) / 432 (FW)',
+ f:[{k:'aw',l:'Waterplane area',t:'n',u:'m²',ph:'2500'},{k:'rho',l:'Water density',t:'n',u:'t/m³',ph:'1.025'},{k:'w',l:'Weight loaded (+) or discharged (−)',t:'n',u:'t',ph:'500'},{k:'tpcin',l:'…or TPC from the hydrostatic tables (overrides)',t:'n',u:'t/cm',ph:''}],
+ x:{aw:'2500',rho:'1.025',w:'500'},
+ c(v){let r=num(v.rho);if(r>100)r/=1000;const A=num(v.aw),st=[];let T=num(v.tpcin);if(!(T>0)){if(!(A>0&&r>0))return{e:'Enter waterplane area and density (or a TPC).'};T=A*r/100;st.push(['TPC = Aw × ρ ÷ 100',`${fx(A,0)} m² × ${fx(r,3)} ÷ 100 = ${fx(T,2)} t/cm`])}else st.push(['TPC from tables',fx(T,2)+' t/cm']);
+  const a=[['TPC',fx(T,2)+' t/cm']];if(A>0){const ft=A*10.7639,tS=ft/420,tF=ft/432;st.push(['Area in ft² (× 10.764)',`${fx(ft,0)} ft²`],['TPI (SW) = A ÷ 420 (35 ft³ per ton)',`${fx(ft,0)} ÷ 420 = ${fx(tS,2)} tons/inch`],['TPI (FW) = A ÷ 432 (36 ft³ per ton)',`${fx(ft,0)} ÷ 432 = ${fx(tF,2)} tons/inch`]);a.push(['TPI (SW)',fx(tS,2)])}
+  const w=num(v.w);if(isFinite(w)&&w){const cm=w/T;st.push(['Sinkage / rise (cm) = w ÷ TPC',`${fx(w,1)} ÷ ${fx(T,2)} = ${fx(cm,2)} cm (${fx(cm/2.54,2)} in)`]);a.push([w>0?'Sinkage':'Rise',fx(Math.abs(cm),1)+' cm'])}
+  return{st,a,n:T}}},
+trim:{g:'stab',i:'T',t:'Trim & new drafts',d:'Change of trim = Σ w × d ÷ MCTC, split by LCF',
+ f:[{k:'lbp',l:'LBP',t:'n',u:'m',ph:'180'},{k:'lcf',l:'LCF from AP (aft perpendicular)',t:'n',u:'m',ph:'86'},{k:'mctc',l:'MCTC',t:'n',u:'t·m/cm',ph:'200'},{k:'tpc',l:'TPC',t:'n',u:'t/cm',ph:'25'},{k:'df',l:'Draft forward now',t:'n',u:'m',ph:'7.20'},{k:'da',l:'Draft aft now',t:'n',u:'m',ph:'7.80'},{k:'W',l:'Weights',t:'wl',w:1}],
+ x:{lbp:'180',lcf:'86',mctc:'200',tpc:'25',df:'7.20',da:'7.80',W:[['300','150'],['-120','20']]},
+ c(v){const L=num(v.lbp),F=num(v.lcf),M=num(v.mctc),T=num(v.tpc),df=num(v.df),da=num(v.da);if(![L,F,M,T,df,da].every(x=>x>0))return{e:'Enter LBP, LCF, MCTC, TPC and both drafts.'};
+  const W=(v.W||[]).map(([w,x])=>[num(w),num(x)]).filter(([w,x])=>isFinite(w)&&w&&isFinite(x));if(!W.length)return{e:'Add at least one weight (+ load, − discharge) with its distance from AP.'};const st=[];
+  let sw=0,sm=0;W.forEach(([w,x])=>{const d=x-F;sw+=w;sm+=w*d;st.push([`${w>0?'Load':'Discharge'} ${fx(Math.abs(w),0)} t at ${fx(x,1)} m from AP`,`lever from LCF = ${fx(x,1)} − ${fx(F,1)} = ${fx(d,2)} m → moment ${fx(w*d,1)} t·m (${w*d>=0?'by head':'by stern'})`])});
+  const sink=sw/T,ct=sm/M,ca=-ct*F/L,cf=ct*(L-F)/L,nf=df+sink/100+cf/100,na=da+sink/100+ca/100,t0=da-df,t1=na-nf;
+  st.push(['Bodily sinkage = Σw ÷ TPC',`${fx(sw,0)} ÷ ${fx(T,2)} = ${fx(sink,2)} cm`],['Change of trim (cm) = Σ moment ÷ MCTC',`${fx(sm,1)} ÷ ${fx(M,1)} = ${fx(Math.abs(ct),2)} cm by the ${ct>=0?'head':'stern'}`],
+   ['Change aft = change of trim × LCF ÷ LBP',`${fx(Math.abs(ct),2)} × ${fx(F,1)} ÷ ${fx(L,1)} = ${fx(Math.abs(ca),2)} cm ${ca>=0?'(+)':'(−)'}`],['Change forward = change of trim − change aft',`${fx(Math.abs(ct),2)} − ${fx(Math.abs(ca),2)} = ${fx(Math.abs(cf),2)} cm ${cf>=0?'(+)':'(−)'}`],
+   ['New draft forward',`${fx(df,3)} + ${fx(sink/100,3)} ${cf>=0?'+':'−'} ${fx(Math.abs(cf)/100,3)} = ${fx(nf,3)} m`],['New draft aft',`${fx(da,3)} + ${fx(sink/100,3)} ${ca>=0?'+':'−'} ${fx(Math.abs(ca)/100,3)} = ${fx(na,3)} m`],
+   ['Trim',`${fx(Math.abs(t0)*100,1)} cm by the ${t0>=0?'stern':'head'} → ${fx(Math.abs(t1)*100,1)} cm by the ${t1>=0?'stern':'head'}`],['True mean draft (at LCF) = aft − trim × LCF ÷ LBP',`${fx(na,3)} − ${fx(t1,3)} × ${fx(F,1)} ÷ ${fx(L,1)} = ${fx(na-t1*F/L,3)} m`]);
+  return{st,a:[['Forward',fx(nf,2)+' m'],['Aft',fx(na,2)+' m'],['Trim',`${fx(Math.abs(t1)*100,0)} cm ${t1>=0?'stern':'head'}`],['True mean',fx(na-t1*F/L,2)+' m']],n:ct,nf,na,L}},
+ dg:(v,o)=>{if(!o||o.e)return'';const L=o.L,t=o.na-o.nf,ang=Math.max(-6,Math.min(6,Math.atan2(t,L)/D2R*12));return`<svg class="fb-dg" viewBox="0 0 340 160" role="img" aria-label="Trim"><rect width="340" height="160" fill="#cfe6f8"/><rect y="95" width="340" height="65" fill="#1f6fb5"/>
+  <g transform="rotate(${-ang} 170 95)" style="transition:transform .6s"><path d="M40 60 H300 L320 62 L306 112 H52 L36 92Z" fill="#7a2a20"/><path d="M40 60 H300 L320 62 L318 70 H38Z" fill="#232a33"/><rect x="50" y="30" width="44" height="30" fill="#f3f5f7"/>${[110,150,190,230,270].map(x=>`<rect x="${x}" y="52" width="30" height="8" fill="#3c4a57"/>`).join('')}</g>
+  <path d="M0 95 H340" stroke="#bfe0ff" stroke-width="2"/><text x="10" y="150" fill="#fff" font-size="13" font-weight="700">A ${fx(o.na,2)} m</text><text x="330" y="150" text-anchor="end" fill="#fff" font-size="13" font-weight="700">F ${fx(o.nf,2)} m</text><text x="170" y="18" text-anchor="middle" fill="#0b2a46" font-size="12.5" font-weight="700">Trim ${fx(Math.abs(t)*100,0)} cm by the ${t>=0?'stern':'head'} · drawing exaggerated</text></svg>`}},
+air:{g:'stab',i:'AD',t:'Air draft & bridge clearance',d:'Air draft = height above keel − draft · clearance vs tide',
+ f:[{k:'hk',l:'Highest point above keel',t:'n',u:'m',ph:'48.5'},{k:'df',l:'Draft forward',t:'n',u:'m',ph:'6.20'},{k:'da',l:'Draft aft',t:'n',u:'m',ph:'7.40'},{k:'xm',l:'Highest point from AP',t:'n',u:'m',ph:'30'},{k:'lbp',l:'LBP',t:'n',u:'m',ph:'180'},{k:'vc',l:'Charted vertical clearance (above HAT/MHWS)',t:'n',u:'m',ph:'55'},{k:'hat',l:'HAT (or MHWS) above chart datum',t:'n',u:'m',ph:'2.4'},{k:'tide',l:'Predicted height of tide',t:'n',u:'m',ph:'1.1'},{k:'mg',l:'Safety margin (company / port)',t:'n',u:'m',ph:'2.0'}],
+ x:{hk:'48.5',df:'6.20',da:'7.40',xm:'30',lbp:'180',vc:'55',hat:'2.4',tide:'1.1',mg:'2.0'},
+ c(v){const hk=num(v.hk),df=num(v.df),da=num(v.da);if(!(hk>0&&df>=0&&da>=0))return{e:'Enter height above keel and the drafts.'};const st=[],L=num(v.lbp),x=num(v.xm);let d;
+  if(L>0&&isFinite(x)){d=da-(da-df)*x/L;st.push(['Draft at the highest point (interpolate along the trim)',`${fx(da,2)} − (${fx(da,2)} − ${fx(df,2)}) × ${fx(x,1)} ÷ ${fx(L,1)} = ${fx(d,3)} m`])}else{d=Math.min(df,da);st.push(['No mast position given: use the smaller draft','It gives the larger (safer) air draft: '+fx(d,3)+' m'])}
+  const AD=hk-d;st.push(['Air draft = height above keel − draft',`${fx(hk,2)} − ${fx(d,3)} = ${fx(AD,2)} m`]);const a=[['Air draft',fx(AD,2)+' m']];
+  const vc=num(v.vc),hat=num(v.hat),tide=num(v.tide),mg=num(v.mg)||0;if(vc>0&&isFinite(hat)&&isFinite(tide)){const cl=vc+(hat-tide),m=cl-AD-mg;st.push(['Clearance now = charted clearance + (HAT − height of tide)',`${fx(vc,2)} + (${fx(hat,2)} − ${fx(tide,2)}) = ${fx(cl,2)} m`],['Margin = clearance − air draft − safety margin',`${fx(cl,2)} − ${fx(AD,2)} − ${fx(mg,2)} = ${fx(m,2)} m`],[m>=0?'✅ GO':'⛔ NO-GO',m>=0?'Enough clearance at this tide. Recheck if the tide or drafts change.':'Not enough clearance: wait for a lower tide, ballast, or reduce the air draft.']);
+   a.push(['Clearance',fx(cl,2)+' m'],[m>=0?'GO · margin':'NO-GO · short',fx(Math.abs(m),2)+' m',m>=0?'go':'no'])}
+  st.push(['Note','Squat lowers the ship slightly, which only adds clearance, so it is not counted. Check the chart’s datum for vertical clearances.']);return{st,a,n:AD,AD,cl:vc+(hat-tide),ok:vc>0?(vc+(hat-tide)-AD-(mg||0)>=0):null}},
+ dg:(v,o)=>{if(!o||o.e||!isFinite(o.cl))return'';const s=150/Math.max(o.cl,o.AD)*.9,yw=200,yb=yw-o.cl*s,ym=yw-o.AD*s;return`<svg class="fb-dg" viewBox="0 0 340 240" role="img" aria-label="Bridge clearance"><rect width="340" height="240" fill="#cfe6f8"/>
+  <path d="M0 ${yb} Q170 ${yb-40} 340 ${yb} V${yb-14} Q170 ${yb-54} 0 ${yb-14}Z" fill="#5b6670"/><rect x="0" y="${yb}" width="18" height="${yw-yb}" fill="#5b6670"/><rect x="322" y="${yb}" width="18" height="${yw-yb}" fill="#5b6670"/>
+  <g class="fb-bob"><rect y="${yw}" width="340" height="40" fill="#1f6fb5"/></g><path d="M110 ${yw-6} H250 L240 ${yw+14} H120Z" fill="#7a2a20"/><rect x="200" y="${yw-30}" width="34" height="24" fill="#f3f5f7"/><rect x="214" y="${ym}" width="5" height="${yw-30-ym}" fill="${o.ok===false?'#e53935':'#cfd6dd'}"/><circle cx="216.5" cy="${ym}" r="5" fill="${o.ok===false?'#e53935':'#1f9d55'}"/>
+  <path d="M290 ${yw}V${yb}" stroke="#0b2a46" stroke-dasharray="3 3"/><text x="286" y="${(yw+yb)/2}" text-anchor="end" font-size="12" fill="#0b2a46">clearance ${fx(o.cl,1)} m</text><text x="222" y="${ym-8}" font-size="12" font-weight="700" fill="#0b2a46">air draft ${fx(o.AD,1)} m</text></svg>`}}};
+const GROUPS=[['nav','🧭 Navigation'],['gyro','☀️ Gyro error'],['stab','⚓ Drafts & stability']];
+const ORDER=['sdt','req','turn','arc','zone','var','abc','azi','amp','fwa','dens','tpc','trim','air'];
+let FS=LS('ng-fb',{});const fsSave=()=>LSset('ng-fb',FS);
+
+// ===== Hub =====
+V.fb=()=>{hd('Formula Book','Navigation & stability, worked step by step');const v=$('view');
+ v.innerHTML=`<div class="card fb-hero"><div class="t">Every answer, with the working</div><div class="m">Formula → your numbers → answer, like an exam sheet. Copy the working into your notes. Values you type are kept on this phone.</div><div class="m" style="margin-top:8px"><code>D = S × T</code> <code>FWA = Δ ÷ 4TPC</code> <code>sin amp = sin d ÷ cos l</code></div></div>
+ <a class="card link fb-c" href="#fb-practice" style="border-left:6px solid var(--buoy)"><div class="ic">🎯</div><div><div class="t">Practice mode<span class="fb-tag">2/O review</span></div><div class="m">Random exam-style problems, checked, with the full working.</div></div></a>
+ ${GROUPS.map(([g,t])=>`<div class="sec"><h2>${t}</h2></div><div class="fb-grid">${ORDER.filter(k=>CALC[k].g===g).map(k=>`<a class="card link fb-c" href="#fb-${k}"><div class="ic">${esc(CALC[k].i)}</div><div><div class="t">${esc(CALC[k].t)}</div><div class="m">${esc(CALC[k].d)}</div></div></a>`).join('')}</div>`).join('')}
+ <div class="sec"><h2>Also in Bridge tools</h2></div><div class="fb-grid">${[['#tools','Draft survey, loading plan, final trimming, squat & UKC'],['#tools','Great circle, rhumb line, DR, set & drift, voyage planner'],['#tools','Gyro error by the Sun with sunrise / sunset, compass deviation card']].map(([h,t])=>`<a class="card link" href="${h}"><div class="m">${t} ›</div></a>`).join('')}</div>`};
+
+// ===== Calculator page =====
+const input=(f,val,vals)=>{const id='fbi_'+f.k,v=val??'';
+ if(f.t==='s')return`<select id="${id}" data-k="${f.k}">${f.o.map(([a,b])=>`<option value="${esc(a)}"${String(v)===String(a)?' selected':''}>${esc(b)}</option>`).join('')}</select>`;
+ if(f.t==='dt')return`<input id="${id}" data-k="${f.k}" type="datetime-local" value="${esc(v)}">`;
+ const h=f.hem?`<div class="fb-seg">${f.hem.map(x=>`<button type="button" data-hk="${f.k}H" data-hv="${x}" aria-pressed="${(vals[f.k+'H']||f.hem[0])===x}">${x}</button>`).join('')}</div>`:'';
+ return`<div class="fb-in"><input id="${id}" data-k="${f.k}" value="${esc(v)}" placeholder="${esc(f.ph||'')}" inputmode="${f.t==='n'?'decimal':'text'}" autocomplete="off">${f.u?`<span class="fb-u">${esc(f.u)}</span>`:''}${h}</div>`};
+const wl=(rows)=>`<table class="fb-tr"><tr><th>Weight t (+ load / − disch.)</th><th>Distance from AP m</th><th></th></tr>${rows.map((r,i)=>`<tr><td><input data-wr="${i}" data-wc="0" value="${esc(r[0]??'')}" inputmode="decimal"></td><td><input data-wr="${i}" data-wc="1" value="${esc(r[1]??'')}" inputmode="decimal"></td><td><button class="btn alt" data-wd="${i}" aria-label="Remove" style="min-height:38px;padding:0 10px">✕</button></td></tr>`).join('')}</table><button class="btn alt" id="fbWA" style="margin-top:6px">+ Add weight</button>`;
+const stepsHTML=o=>`<div class="fb-w">${o.st.map(([t,f],i)=>`<span class="s${i===o.st.length-1&&!/^Note|^Tip|^Date line/.test(t)?' res':''}">${t?`<i>${esc(t)}</i>`:''}${esc(f)}</span>`).join('')}</div>`;
+const stepsTxt=(C,o)=>[C.t.toUpperCase(),...o.st.map(([t,f])=>(t?t+': ':'')+f),...o.a.map(([k,x])=>`${k}: ${x}`)].join('\n');
+V.fbp4=k=>{if(k==='practice')return practice();const C=CALC[k];if(!C){location.hash='#fb';return}hd(C.t,C.d);const v=$('view');const vals=FS[k]=Object.assign({},C.x,FS[k]||{});
+ v.innerHTML=`<div class="card"><div class="fb-f">${C.f.map(f=>`<div class="${f.w||f.t==='wl'?'wide':''}"><label for="fbi_${f.k}">${esc(f.l)}</label>${f.t==='wl'?`<div id="fbWL">${wl(vals.W||[])}</div>`:input(f,vals[f.k],vals)}</div>`).join('')}</div>${C.fill?`<button class="btn alt" id="fbFill" style="margin-top:10px">☀ Fill from the Sun’s almanac</button>`:''}</div>
+ <div id="fbA" class="fb-ans"></div><div class="card" id="fbDgW"></div><div class="card"><div class="row" style="justify-content:space-between;margin-bottom:6px"><div class="t">Working</div><button class="btn alt" id="fbCp">Copy</button></div><div id="fbS"></div></div>
+ <div class="acts"><button class="btn alt" id="fbRs">Reset to example</button><a class="btn alt" href="#fb-practice" style="text-decoration:none">🎯 Practice</a></div>`;
+ const run=()=>{const o=C.c(vals);if(o.e){$('fbA').innerHTML='';$('fbS').innerHTML=`<p class="fb-err">${esc(o.e)}</p>`;$('fbDgW').hidden=true;return}
+  $('fbA').innerHTML=o.a.map(([l,x,c])=>`<div class="${c||''}"><small>${esc(l)}</small><b>${esc(x)}</b></div>`).join('');$('fbS').innerHTML=stepsHTML(o);const dg=C.dg?C.dg(vals,o):'';$('fbDgW').hidden=!dg;$('fbDgW').innerHTML=dg;FS[k]=vals;fsSave();$('fbCp').onclick=()=>navigator.clipboard?.writeText(stepsTxt(C,o)).then(()=>toast('Working copied'),()=>toast('Copy not allowed here'))};
+ v.querySelectorAll('[data-k]').forEach(i=>i.oninput=i.onchange=()=>{vals[i.dataset.k]=i.value;if(i.dataset.k==='mode'||i.dataset.k==='body'||i.dataset.k==='mt')return V.fbp4(k);run()});
+ v.querySelectorAll('[data-hk]').forEach(b=>b.onclick=()=>{vals[b.dataset.hk]=b.dataset.hv;v.querySelectorAll(`[data-hk="${b.dataset.hk}"]`).forEach(x=>x.setAttribute('aria-pressed',x===b));run()});
+ const wlb=()=>{const w=$('fbWL');if(!w)return;w.querySelectorAll('[data-wr]').forEach(i=>i.oninput=()=>{vals.W[+i.dataset.wr][+i.dataset.wc]=i.value;run()});w.querySelectorAll('[data-wd]').forEach(b=>b.onclick=()=>{vals.W.splice(+b.dataset.wd,1);w.innerHTML=wl(vals.W);wlb();run()});$('fbWA').onclick=()=>{vals.W.push(['','']);w.innerHTML=wl(vals.W);wlb()}};if(vals.W)vals.W=vals.W.map(r=>r.slice());wlb();
+ const fl=$('fbFill');if(fl)fl.onclick=()=>{const r=C.fill(vals);if(!r){toast('Enter the date/time (UTC)'+(C===CALC.abc?' and longitude':''));return}Object.assign(vals,r);FS[k]=vals;fsSave();V.fbp4(k);toast('Filled from the almanac')};
+ $('fbRs').onclick=()=>{FS[k]=JSON.parse(JSON.stringify(C.x));fsSave();V.fbp4(k)};run()};
+
+// ===== Practice mode =====
+const rnd=(a,b,d=0)=>+(a+Math.random()*(b-a)).toFixed(d),pick=a=>a[Math.floor(Math.random()*a.length)];
+const PQ=[
+ ()=>{const S=rnd(9,16,1),T=rnd(3,30,1),v={mode:'D',S:String(S),T:String(T)};return{k:'sdt',v,q:`A ship steams at <b>${S} kn</b> for <b>${T} h</b>. Distance run?`,u:'nm',tol:.15}},
+ ()=>{const D=rnd(80,900),T=rnd(10,60,1),v={mode:'S',D:String(D),T:String(T)};return{k:'sdt',v,q:`<b>${D} nm</b> to go and <b>${T} h</b> available. Required speed?`,u:'kn',tol:.06}},
+ ()=>{const d=rnd(0,179),m=rnd(0,59,1),v={mode:'a',arc:`${d} ${m}`};return{k:'arc',v,q:`Convert <b>${d}°${String(m).padStart(4,'0')}′</b> of arc to time. Answer in <b>minutes</b> (total).`,u:'min',tol:.1}},
+ ()=>{const L=rnd(0,179,0),H=pick(['E','W']),v={lon:`${L} ${rnd(0,59)}`,lonH:H};return{k:'zone',v,q:`Longitude <b>${v.lon.replace(' ','° ')}′ ${H}</b>. What is the zone description (ZD)? (east −, west +)`,u:'',tol:.01}},
+ ()=>{const D=rnd(8000,60000,0),T=rnd(12,60,1),v={disp:String(D),tpc:String(T)};return{k:'fwa',v,q:`Summer displacement <b>${D} t</b>, TPC <b>${T}</b>. FWA in mm?`,u:'mm',tol:1}},
+ ()=>{const D=rnd(8000,60000,0),T=rnd(12,60,1),r=rnd(1000,1020),v={mode:'sink',disp:String(D),tpc:String(T),r1:'1025',r2:String(r)};return{k:'dens',v,q:`Δ <b>${D} t</b>, TPC <b>${T}</b>. Ship goes from salt water (1025) into dock water <b>${r}</b>. Sinkage in cm?`,u:'cm',tol:.2}},
+ ()=>{const A=rnd(1200,5200),w=rnd(100,900),v={aw:String(A),rho:'1.025',w:String(w)};return{k:'tpc',v,q:`Waterplane area <b>${A} m²</b> in salt water (1.025). TPC?`,u:'t/cm',tol:.05}},
+ ()=>{const lat=rnd(5,50),d=rnd(0,23,1),dH=pick(['N','S']),rs=pick(['r','s']),v={rs,mt:'c',lat:String(lat),latH:'N',dec:String(d),decH:dH};return{k:'amp',v,q:`Lat <b>${lat}° N</b>, Sun’s dec <b>${d}° ${dH}</b>, Sun <b>${rs==='r'?'rising':'setting'}</b>. True bearing at theoretical ${rs==='r'?'rising':'setting'}?`,u:'°',tol:.25}},
+ ()=>{const lat=rnd(5,55),h=pick([rnd(20,80),rnd(280,340)]),d=rnd(0,23),v={lat:String(lat),latH:pick(['N','S']),lha:String(h),dec:String(d),decH:pick(['N','S'])};return{k:'abc',v,q:`ABC: lat <b>${lat}° ${v.latH}</b>, LHA <b>${h}°</b>, dec <b>${d}° ${v.decH}</b>. True azimuth?`,u:'°',tol:.25}},
+ ()=>{const w=rnd(100,600),x=rnd(10,170),v={lbp:'180',lcf:'86',mctc:'200',tpc:'25',df:'7.20',da:'7.80',W:[[String(w),String(x)]]};return{k:'trim',v,q:`LBP 180 m, LCF 86 m from AP, MCTC 200. Load <b>${w} t</b> at <b>${x} m</b> from AP. Change of trim in cm? (head +, stern −)`,u:'cm',tol:.3}}];
+let PS=LS('ng-fbp',{best:0}),pr={n:0,ok:0,st:0};
+function practice(){hd('Practice mode',`Best streak ${PS.best||0}`);const v=$('view');let cur=null;
+ const nq=()=>{let o;for(let i=0;i<20;i++){cur=pick(PQ)();o=CALC[cur.k].c(cur.v);if(!o.e&&isFinite(o.n))break}cur.o=o;cur.ans=cur.k==='arc'?o.n:o.n;
+  v.innerHTML=`<div class="card"><div class="qz-sc" style="display:flex;gap:14px;justify-content:center;font-weight:700"><span>Score ${pr.ok}/${pr.n}</span><span>🔥 ${pr.st}</span><span>🏆 ${PS.best||0}</span></div></div>
+  <div class="card"><div class="m">${esc(CALC[cur.k].t)}</div><p class="fb-pr">${cur.q}</p><div class="fb-in"><input id="fpA" inputmode="decimal" placeholder="Your answer" autocomplete="off">${cur.u?`<span class="fb-u">${cur.u}</span>`:''}<button class="btn buoy" id="fpC">Check</button></div><div id="fpR" style="margin-top:10px"></div></div>
+  <div class="acts"><button class="btn alt" id="fpS">Show working</button><button class="btn alt" id="fpN">Next ›</button><a class="btn alt" href="#fb-${cur.k}" style="text-decoration:none">Open calculator</a></div><div id="fpW"></div>`;
+  const show=()=>{$('fpW').innerHTML=`<div class="card"><div class="t" style="margin-bottom:6px">Working</div>${stepsHTML(cur.o)}</div>`};
+  $('fpC').onclick=()=>{if(cur.done)return;let a=num($('fpA').value);if(!isFinite(a)){toast('Type a number');return}let ans=cur.ans;if(cur.u==='°'){const d=Math.abs(((a-ans)%360+540)%360-180);a=d<=cur.tol?ans:a+999}const ok=Math.abs(a-ans)<=cur.tol*(cur.u==='mm'||cur.u==='nm'?Math.max(1,Math.abs(ans)/100):1);cur.done=1;pr.n++;if(ok){pr.ok++;pr.st++;if(pr.st>(PS.best||0)){PS.best=pr.st;LSset('ng-fbp',PS)}try{navigator.vibrate?.(20)}catch(_){}}else{pr.st=0}
+   $('fpR').innerHTML=`<div class="fb-ans"><div class="${ok?'go':'no'}"><small>${ok?'Correct ✓':'Not quite'}</small><b>${esc(cur.o.a.map(x=>x[1]).slice(0,2).join(' · '))}</b></div></div>`;show()};
+  $('fpA').onkeydown=e=>{if(e.key==='Enter')$('fpC').click()};$('fpS').onclick=show;$('fpN').onclick=nq};nq()}
+
+try{window.NG_FB=CALC}catch(_){}
+// ===== Hooks =====
+const _vt41=V.tools;V.tools=()=>{_vt41();$('view').insertAdjacentHTML('afterbegin',`<a class="card link fb-c" href="#fb" style="border-left:6px solid var(--sea);margin-bottom:10px"><div class="ic">ƒx</div><div><div class="t">Formula Book<span class="fb-tag">new</span></div><div class="m">14 calculators with step-by-step working: SDT, zone time, ABC, amplitude, FWA/DWA, trim, air draft… plus practice mode</div></div></a>`)};
+const _vm41=V.more;V.more=()=>{_vm41();$('view').insertAdjacentHTML('afterbegin',`<a class="card link" href="#fb"><div class="t">ƒx Formula Book</div><div class="m">Navigation & stability formulas with working, practice mode</div></a>`)};
+}
+
 // ---------- router ----------
 function route(){const h=(location.hash||'#today').slice(1);let r=h,arg;
 if(h.startsWith('crew-')){r='crew';arg=h.slice(5)}else if(h.startsWith('job-')){r='job';arg=h.slice(4)}else if(h.startsWith('tpl-')){r='tpl';arg=h.slice(4)}else if(h.startsWith('finsp-')){r='finsp';arg=h.slice(6)}else if(h.startsWith('dinsp-')){r='dinsp';arg=h.slice(6)}else if(h.startsWith('ffa-')){r='ffa';arg=h.slice(4)}else if(h.startsWith('gr-')){r='gr';arg=h.slice(3)}else if(h.startsWith('bt-')){r='bt';arg=h.slice(3)}else if(h.startsWith('pcall-')){r='pcall';arg=h.slice(6)}else if(h.startsWith('man-')){r='man';arg=h.slice(4)}else if(h.startsWith('cf-')){r='cf';arg=decodeURIComponent(h.slice(3))}else if(h.startsWith('sol-')){r='solp';arg=h.slice(4)}else if(h.startsWith('col-')){r='colp';arg=h.slice(4)}
+if(!V[r]){const i=h.indexOf('-');if(i>0&&V[h.slice(0,i)+'p4']){r=h.slice(0,i)+'p4';arg=decodeURIComponent(h.slice(i+1))}}
 if(!V[r])r='today';
-const tab={bt:'tools',fire:'safety',finsp:'safety',damp:'safety',dinsp:'safety',ffa:'safety',gr:'safety',wind:'tools',compass:'tools',docs:'expiry',crew:'expiry',job:'jobs',sync:'more',contracts:'more',templates:'more',tpl:'more',library:'more',backup:'more',ports:'more',papers:'more',pcall:'more',man:'tools',cforms:'safety',cf:'safety',sol:'safety',solp:'safety',col:'tools',colp:'tools',remarks:'more',rest:'more'}[r]||r;
+const tab={bt:'tools',fire:'safety',finsp:'safety',damp:'safety',dinsp:'safety',ffa:'safety',gr:'safety',wind:'tools',compass:'tools',docs:'expiry',crew:'expiry',job:'jobs',sync:'more',contracts:'more',templates:'more',tpl:'more',library:'more',backup:'more',ports:'more',papers:'more',pcall:'more',man:'tools',cforms:'safety',cf:'safety',sol:'safety',solp:'safety',col:'tools',colp:'tools',remarks:'more',rest:'more',...NG4.tab}[r]||r;
 document.querySelectorAll('#nav a').forEach(a=>{if(a.dataset.r===tab)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 {const vw=$('view');vw.onclick=vw.onchange=vw.oninput=null;document.querySelectorAll('.pp-v').forEach(x=>x.remove())}V[r](arg);if(r!=='job')scrollTo(0,0)}
 document.addEventListener('click',e=>{if(e.target.closest('[data-fround]')){startRound();return}const mr=e.target.closest('[data-mround]');if(mr){mStart(MODS[mr.dataset.mround]||GM[mr.dataset.mround]);return}const s=e.target.closest('[data-start]');if(s){const t=tpl(s.dataset.start);const c=active(),k=period(t.rep,today());const ex=t.rep!=='event'&&S.jobs.find(j=>j.tpl===t.id&&j.period===k&&(!c||j.con===c.id));location.hash='#job-'+(ex||newJob(t.id)).id;return}
