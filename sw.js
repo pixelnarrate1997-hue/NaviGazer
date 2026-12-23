@@ -1,5 +1,5 @@
 // NaviGazer offline service worker. Bump VERSION with every release so phones pick up the new app.
-const VERSION='navigazer-4.3';
+const VERSION='navigazer-4.4';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./maskable-512.png','./apple-touch-icon.png','./favicon-32.png','./flags.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(VERSION).then(c=>c.addAll(CORE)))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k!=='navigazer-fonts').map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
